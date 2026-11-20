@@ -1,0 +1,25 @@
+{
+  "elapsed_seconds": 3099.9862454280083,
+  "prospective_labels_seen_during_fit": false,
+  "protocol_id": "HLV2-ZERO-LEAKAGE-2026-11-20",
+  "row_counts": {
+    "pillar1_missense_oof_rows": 106240,
+    "pillar2_headline_oof_rows": 1282500,
+    "pillar3_prospective_prediction_rows": 6699
+  },
+  "sealed_files_sha256": {
+    "data/predictions/fold_calibration_diagnostics.csv.gz": "b85bda082bc5f69d4918d699b8098deb8961fd92816ea3bc18e55acb8d0d6af8",
+    "data/predictions/pillar1_missense_oof.csv.gz": "ecaf76d24bb681828f6746026cbc77d060be72a338e1933fc1d3e65392fed995",
+    "data/predictions/pillar2_headline_oof.csv.gz": "2ce85c96f4844660aef21c9f007a3424b0504b921689eedb3e6f3d683adb89ed",
+    "data/predictions/pillar3_prospective_predictions.csv.gz": "746827fe2d6278f7355a85cf0dddf790130e5f1f33a5c40767b913adea46948f",
+    "models/bundle_v2/bundle_manifest_v2.json": "fbcd015e1114b999b59e5ff79c7ed7fe943490a0eefca46fca4cf65a4f8d7cd9",
+    "models/bundle_v2/model_registry_v2.json": "e77089518c9e75e0972948f3c893d74fd9f47d76b37d340fe627e3d9193b1c4a"
+  },
+  "sealed_utc": "2026-11-20T08:49:34.658027+00:00",
+  "stage": "Stage-2-Predictions-Sealed-Before-Test-Evaluation",
+  "test_metrics_computed": false,
+  "upstream_sha256": {
+    "receipts/annotation_manifest_v2.json": "dc9e90703923bfd30ee518aae942f081f659b44044b44b321227a381da7e2093",
+    "receipts/protocol_freeze.json": "f2f01ba295f34dfc73989a31c5a7d5337211f1df05a9d2c8109575c53d1617ad"
+  }
+}

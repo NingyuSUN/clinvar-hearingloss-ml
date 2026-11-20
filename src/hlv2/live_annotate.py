@@ -165,9 +165,8 @@ def parse_vep_record(record: dict[str, Any], target_gene: str | None = None) -> 
     curated = [d for d in domains if isinstance(d, dict) and d.get("db") in CURATED_DOMAIN_DBS]
     is_coding = (chosen.get("biotype") == "protein_coding") and bool(chosen.get("protein_start"))
 
-    # Guard from docs/data.md: 3'-UTR c.* position is not a stop gain
-    hgvsc = str(chosen.get("hgvsc") or "")
-    is_utr3 = ":c.*" in hgvsc
+    # Guard from docs/data.md: 3'-UTR position is not a stop gain
+    is_utr3 = "3_prime_UTR_variant" in terms
 
     has_fs = 1.0 if "frameshift_variant" in terms else 0.0
     has_sg = 1.0 if ("stop_gained" in terms and not is_utr3) else 0.0
@@ -212,43 +211,81 @@ def parse_vep_record(record: dict[str, Any], target_gene: str | None = None) -> 
 
 def batch_fetch_vep(
     variants_df: pd.DataFrame,
-    batch_size: int = 120,
-    qps_delay: float = 0.20,
+    batch_size: int = 20,
+    qps_delay: float = 0.15,
 ) -> dict[str, dict[str, Any]]:
-    """Batch query Ensembl VEP POST /vep/human/region respecting 15 req/s rate limit."""
-    sess = requests.Session()
-    results: dict[str, dict[str, Any]] = {}
-    rows = list(variants_df.itertuples(index=False))
+    """Batch query Ensembl VEP POST /vep/human/region in fast 20-variant chunks with single-variant fallback."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
 
-    for start in range(0, len(rows), batch_size):
-        chunk = rows[start : start + batch_size]
+    rows = list(variants_df.itertuples(index=False))
+    chunks = [rows[i : i + batch_size] for i in range(0, len(rows), batch_size)]
+    results: dict[str, dict[str, Any]] = {}
+
+    def _run_chunk(chunk: list[Any]) -> dict[str, dict[str, Any]]:
+        sess = requests.Session()
+        local_out: dict[str, dict[str, Any]] = {}
         id_to_row = {str(r.variant_key): r for r in chunk}
         vcf_lines = [
             vcf_to_ensembl_region_input(str(r.chrom), int(r.pos), str(r.ref), str(r.alt), vid=str(r.variant_key))
             for r in chunk
         ]
-        payload = _http_json(
-            sess,
-            "POST",
-            f"{ENSEMBL_REST}/vep/human/region",
-            source="vep_batch",
-            timeout=60.0,
-            params={"domains": 1, "canonical": 1, "mane": 1, "hgvs": 1},
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
-            json={"variants": vcf_lines},
-        )
-        if isinstance(payload, list):
-            for rec in payload:
-                inp = str(rec.get("input", ""))
-                parts = inp.split()
-                vkey = parts[2] if len(parts) >= 3 else str(rec.get("id", ""))
-                if vkey in id_to_row:
-                    target_gene = getattr(id_to_row[vkey], "GeneSymbol", None)
-                    results[vkey] = parse_vep_record(rec, target_gene=target_gene)
+        try:
+            payload = _http_json(
+                sess,
+                "POST",
+                f"{ENSEMBL_REST}/vep/human/region",
+                source="vep_batch",
+                max_retries=3,
+                timeout=35.0,
+                params={"domains": 1, "canonical": 1, "mane": 1},
+                headers={"Content-Type": "application/json", "Accept": "application/json"},
+                json={"variants": vcf_lines},
+            )
+            if isinstance(payload, list):
+                for rec in payload:
+                    inp = str(rec.get("input", ""))
+                    parts = inp.split()
+                    vkey = parts[2] if len(parts) >= 3 else str(rec.get("id", ""))
+                    if vkey in id_to_row:
+                        target_gene = getattr(id_to_row[vkey], "GeneSymbol", None)
+                        local_out[vkey] = parse_vep_record(rec, target_gene=target_gene)
+        except AnnotationError:
+            # Bisect / single-variant fallback so one complex indel never stalls a 20-row batch
+            for r in chunk:
+                vkey = str(r.variant_key)
+                line1 = vcf_to_ensembl_region_input(str(r.chrom), int(r.pos), str(r.ref), str(r.alt), vid=vkey)
+                try:
+                    p1 = _http_json(
+                        sess,
+                        "POST",
+                        f"{ENSEMBL_REST}/vep/human/region",
+                        source="vep_single",
+                        max_retries=2,
+                        timeout=25.0,
+                        params={"domains": 1, "canonical": 1, "mane": 1},
+                        headers={"Content-Type": "application/json", "Accept": "application/json"},
+                        json={"variants": [line1]},
+                    )
+                    if isinstance(p1, list) and p1:
+                        local_out[vkey] = parse_vep_record(p1[0], target_gene=getattr(r, "GeneSymbol", None))
+                except AnnotationError:
+                    local_out[vkey] = {"p1_status": "vep_timeout_or_error"}
+                time.sleep(0.1)
+
         for vkey in id_to_row:
-            if vkey not in results:
-                results[vkey] = {"p1_status": "vep_no_result"}
+            if vkey not in local_out:
+                local_out[vkey] = {"p1_status": "vep_no_result"}
         time.sleep(qps_delay)
+        return local_out
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futs = [pool.submit(_run_chunk, ch) for ch in chunks]
+        done_cnt = 0
+        for fut in as_completed(futs):
+            results.update(fut.result())
+            done_cnt += 1
+            if done_cnt % 10 == 0 or done_cnt == len(chunks):
+                print(f"  [VEP] {done_cnt}/{len(chunks)} chunks complete ({len(results)}/{len(rows)} variants)", flush=True)
 
     return results
 
@@ -294,17 +331,29 @@ def _parse_gnomad_variant_node(node: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
+def _is_only_variant_not_found_errors(errors: Any) -> bool:
+    """gnomAD GraphQL returns {'errors': [{'message': 'Variant not found', ...}], 'data': {'v0': None}}
+    for variants genuinely absent from gnomAD v4 (NOT_IN_GNOMAD_R4). Distinguish this from real API errors."""
+    if not isinstance(errors, list):
+        return False
+    return all(
+        isinstance(e, dict) and "variant not found" in str(e.get("message", "")).lower()
+        for e in errors
+    )
+
+
 def batch_fetch_gnomad_af(
     variants_df: pd.DataFrame,
-    batch_size: int = 20,
-    delay_seconds: float = 1.2,
+    batch_size: int = 30,
+    delay_seconds: float = 6.2,
 ) -> dict[str, dict[str, Any]]:
-    """Batch query gnomAD v4 GraphQL using aliased variant fields with polite backoff."""
+    """Batch query gnomAD v4 GraphQL using aliased variant fields (respecting 10 queries/min rate limit)."""
     sess = requests.Session()
     out: dict[str, dict[str, Any]] = {}
     rows = list(variants_df.itertuples(index=False))
+    total_chunks = (len(rows) + batch_size - 1) // batch_size
 
-    for start in range(0, len(rows), batch_size):
+    for chunk_idx, start in enumerate(range(0, len(rows), batch_size), start=1):
         chunk = rows[start : start + batch_size]
         fields = []
         alias_map: dict[str, str] = {}
@@ -316,23 +365,28 @@ def batch_fetch_gnomad_af(
         query = "query {\n  " + "\n  ".join(fields) + "\n}"
         try:
             payload = _http_json(
-                sess, "POST", GNOMAD_API, source="gnomad_af", timeout=45.0, json={"query": query}
+                sess, "POST", GNOMAD_API, source="gnomad_af", max_retries=5, backoff=6.5, timeout=45.0, json={"query": query}
             )
-            if "errors" in payload or not isinstance(payload.get("data"), dict):
+            if not isinstance(payload, dict) or not isinstance(payload.get("data"), dict):
+                raise AnnotationError("gnomad_batch_missing_data")
+            if "errors" in payload and not _is_only_variant_not_found_errors(payload["errors"]):
                 raise AnnotationError("gnomad_batch_graphql_error")
             data = payload["data"]
             for alias, vkey in alias_map.items():
                 out[vkey] = _parse_gnomad_variant_node(data.get(alias))
         except AnnotationError:
-            # Fallback to single-variant queries if a batch has a GraphQL syntax/validation quirk
             for r in chunk:
                 vkey = str(r.variant_key)
                 vid = f"{r.chrom}-{r.pos}-{r.ref}-{r.alt}"
                 q1 = 'query($v: String!) { variant(variantId: $v, dataset: gnomad_r4) { genome { af filters an } exome { af filters an } } }'
                 try:
-                    p1 = _http_json(sess, "POST", GNOMAD_API, source="gnomad_af_single", timeout=30.0,
+                    p1 = _http_json(sess, "POST", GNOMAD_API, source="gnomad_af_single", max_retries=4, backoff=6.5, timeout=30.0,
                                     json={"query": q1, "variables": {"v": vid}})
-                    if "errors" in p1 or not isinstance(p1.get("data"), dict):
+                    if (
+                        not isinstance(p1, dict)
+                        or not isinstance(p1.get("data"), dict)
+                        or ("errors" in p1 and not _is_only_variant_not_found_errors(p1["errors"]))
+                    ):
                         out[vkey] = {"p2_af_status": "UNRESOLVED", "p4_freq_log10": float("nan"),
                                      "p2_af_known_missing": 1.0, "p2_not_observed_in_gnomad_r4": 0.0, "p2_low_an_flag": 0.0}
                     else:
@@ -340,8 +394,11 @@ def batch_fetch_gnomad_af(
                 except AnnotationError:
                     out[vkey] = {"p2_af_status": "UNRESOLVED", "p4_freq_log10": float("nan"),
                                  "p2_af_known_missing": 1.0, "p2_not_observed_in_gnomad_r4": 0.0, "p2_low_an_flag": 0.0}
-                time.sleep(0.5)
-        time.sleep(delay_seconds)
+                time.sleep(6.2)
+        if chunk_idx % 8 == 0 or chunk_idx == total_chunks:
+            print(f"  [gnomAD v4] {chunk_idx}/{total_chunks} batches complete ({len(out)}/{len(rows)} variants)", flush=True)
+        if chunk_idx < total_chunks:
+            time.sleep(delay_seconds)
     return out
 
 
