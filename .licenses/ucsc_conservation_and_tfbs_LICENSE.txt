@@ -1,0 +1,4 @@
+Notification recorded at 2026-11-20T04:40:04Z:
+Please review UCSC Genome Browser usage conditions and REST API terms at:
+- https://genome.ucsc.edu/conditions.html
+- https://genome.ucsc.edu/goldenPath/help/api.html

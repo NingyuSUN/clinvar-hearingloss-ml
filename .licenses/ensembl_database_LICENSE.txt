@@ -1,0 +1,4 @@
+Notification recorded at 2026-11-20T04:40:04Z:
+Please review Ensembl terms of use and REST API rate-limit guidelines at:
+- https://useast.ensembl.org/index.html
+- https://github.com/Ensembl/ensembl-rest/wiki
