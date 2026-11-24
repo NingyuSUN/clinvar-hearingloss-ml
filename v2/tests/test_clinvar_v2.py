@@ -12,18 +12,21 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from hlv2.calibration import StratifiedMondrianCalibrator, mondrian_conformal_r90_threshold
-from hlv2.io_utils import read_json, sha256_file
-from hlv2.live_annotate import _is_only_variant_not_found_errors, _parse_gnomad_variant_node
-from hlv2.models import fit_pooled_inner_oof_calibrated
-from hlv2.protocol import CONTINUOUS_V2, PROTOCOL_VERSION, allele_shape_from_clinvar_or_vcf
-from hlv2.splits import build_outer_and_inner_folds
 REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+for _p in (str(REPO_ROOT / "src"), str(REPO_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from hlv2.calibration import StratifiedMondrianCalibrator, mondrian_conformal_r90_threshold  # noqa: E402
+from hlv2.io_utils import read_json, sha256_file  # noqa: E402
+from hlv2.live_annotate import _is_only_variant_not_found_errors, _parse_gnomad_variant_node  # noqa: E402
+from hlv2.models import fit_pooled_inner_oof_calibrated  # noqa: E402
+from hlv2.protocol import CONTINUOUS_V2, PROTOCOL_VERSION, allele_shape_from_clinvar_or_vcf  # noqa: E402
+from hlv2.splits import build_outer_and_inner_folds  # noqa: E402
 import predict_v2  # noqa: E402
 
-V1_ROOT = Path("/home/seedna2/.gemini/antigravity/brain/c94c7cdc-dbd8-40be-8165-c1c697fb97c6/scratch/repos/clinvar-hearingloss-ml")
+# Resolve parent repository root cleanly in any fresh git checkout (with env override if standalone)
+V1_ROOT = REPO_ROOT.parent if (REPO_ROOT.parent / "data" / "modeling_matrix.csv.gz").is_file() else REPO_ROOT
 
 
 def test_gnomad_graphql_variant_not_found_vs_real_error() -> None:

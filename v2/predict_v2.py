@@ -19,6 +19,7 @@ import json
 import math
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,10 @@ import numpy as np
 import pandas as pd
 import requests
 import xgboost as xgb
+
+_V2_ROOT = Path(__file__).resolve().parent
+if str(_V2_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(_V2_ROOT / "src"))
 
 from hlv2.calibration import StratifiedMondrianCalibrator
 from hlv2.io_utils import atomic_write_json, read_json, sha256_file, utc_now

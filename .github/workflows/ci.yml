@@ -21,9 +21,14 @@ jobs:
             requirements.txt
             predict/requirements-inference.txt
       - name: Install runtime dependencies
-        run: python -m pip install -r requirements.txt -r predict/requirements-inference.txt pytest requests
+        run: python -m pip install -r requirements.txt -r predict/requirements-inference.txt pytest requests pyyaml
       - name: Run deterministic unit tests (includes predict/ regression tests)
         run: python -m pytest tests -q
+      - name: Run calibrated framework, zero-leakage seal, and prospective validation contract tests
+        env:
+          OMP_NUM_THREADS: "2"
+          MKL_NUM_THREADS: "2"
+        run: python -m pytest v2/tests -q
       - name: Check ESM four-arm experiment (synthetic data, no retraining)
         env:
           PYTHONPATH: src:experiments/esm_missense_2x2
@@ -46,8 +51,16 @@ jobs:
               assert hashlib.sha256(content).hexdigest() == item["sha256"], item["file"]
           print(f"verified {len(manifest['files'])} ESM package files")
           PY
-      - name: Run the predict CLI + report generator end to end
+      - name: Run the frozen-cache predict CLI + report generator end to end
         run: make predict-demo
+      - name: Run the calibrated variant scorer CLI end to end
+        run: |
+          rm -rf artifacts/predict_v2_demo
+          python v2/predict_v2.py \
+            --preannotated-matrix v2/data/processed/prospective_v2_modeling_matrix.csv.gz \
+            --limit 5 \
+            --bundle v2/models/bundle_v2 \
+            --output artifacts/predict_v2_demo
       - name: Check Python syntax without writing bytecode
         run: |
           python - <<'PY'
@@ -60,6 +73,7 @@ jobs:
               + list(Path("tests").rglob("*.py"))
               + list(Path("predict").rglob("*.py"))
               + list(Path("experiments").rglob("*.py"))
+              + list(Path("v2").rglob("*.py"))
           )
           for path in files:
               ast.parse(path.read_text(encoding="utf-8"), filename=str(path))

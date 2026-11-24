@@ -20,3 +20,7 @@ dist/
 # runs and ad hoc predict output directories should never be committed
 /artifacts/
 /my_output/
+
+# v2 local environment and large untracked raw external downloads (SHA-256 tracked in v2/receipts/)
+/v2/.venv/
+/v2/data/raw/

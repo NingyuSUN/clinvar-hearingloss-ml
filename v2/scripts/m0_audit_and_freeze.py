@@ -18,7 +18,7 @@ from hlv2.protocol import PROTOCOL_VERSION, allele_shape_from_clinvar_or_vcf, ca
 from hlv2.splits import balanced_group_folds
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-V1_ROOT = Path("/home/seedna2/.gemini/antigravity/brain/c94c7cdc-dbd8-40be-8165-c1c697fb97c6/scratch/repos/clinvar-hearingloss-ml")
+V1_ROOT = REPO_ROOT.parent if (REPO_ROOT.parent / "data" / "modeling_matrix.csv.gz").is_file() else REPO_ROOT
 RAW_DIR = REPO_ROOT / "data" / "raw"
 PROC_DIR = REPO_ROOT / "data" / "processed"
 RECEIPTS_DIR = REPO_ROOT / "receipts"

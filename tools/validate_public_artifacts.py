@@ -26,10 +26,16 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # re-generated or hand-edited and could silently pick up CRLF).
 TEXT_GLOBS = [
     "README.md",
+    "README.zh-CN.md",
+    "PROJECT_STATUS.md",
     "docs/**/*.md",
     "results/**/*.csv",
     "results/**/*.json",
     "data/README.md",
+    "v2/**/*.md",
+    "v2/results/**/*.csv",
+    "v2/results/**/*.json",
+    "v2/receipts/**/*.json",
     "*.cff",
 ]
 
