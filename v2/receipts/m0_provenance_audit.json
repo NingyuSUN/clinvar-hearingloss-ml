@@ -1,0 +1,141 @@
+{
+  "generated_utc": "2026-11-20T05:04:40.047597+00:00",
+  "prospective_clinvar_discovery_metadata_only": {
+    "candidates_ge1star": {
+      "n": 961,
+      "n_genes": 121,
+      "n_non_snvs": 357,
+      "n_snvs": 604,
+      "negative_blb": 162,
+      "positive_plp": 799
+    },
+    "candidates_ge2star": {
+      "n": 269,
+      "n_genes": 73,
+      "negative_blb": 25,
+      "positive_plp": 244
+    },
+    "models_fitted_or_evaluated": false,
+    "stratum_p_new_variant_known_gene": {
+      "n": 923,
+      "n_genes": 104,
+      "negative_blb": 162,
+      "positive_plp": 761
+    },
+    "stratum_p_unseen_gene": {
+      "genes": [
+        "ANKRD24",
+        "DSPP",
+        "EDNRB",
+        "EYA1",
+        "FLG",
+        "FMN1",
+        "HAAO",
+        "HOXA2",
+        "HSD17B4",
+        "KIT",
+        "KLC4",
+        "LRTOMT",
+        "MASP1",
+        "PAX6",
+        "PKHD1L1",
+        "SOX10",
+        "TRPM6"
+      ],
+      "n": 38,
+      "n_genes": 17,
+      "negative_blb": 0,
+      "positive_plp": 38
+    },
+    "v1_coordinate_overlap": 0,
+    "v1_variation_id_overlap": 0
+  },
+  "protocol_id": "HLV2-ZERO-LEAKAGE-2026-11-20",
+  "raw_reference_manifests": {
+    "AlphaMissense_hg38.tsv.gz": {
+      "bytes": 642961469,
+      "sha256": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+      "url": "https://storage.googleapis.com/dm_alphamissense/AlphaMissense_hg38.tsv.gz"
+    },
+    "hg38.phastCons100way.bw": {
+      "bytes": 5886377734,
+      "sha256": "920977066d9ef80b73d9d973f777ac50b6ed38bee53e3431451e40fbd824e568",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phastCons100way/hg38.phastCons100way.bw"
+    },
+    "hg38.phyloP100way.bw": {
+      "bytes": 9870053206,
+      "sha256": "445fa3473c94fc209a6854692143371a57c05a387241e3de55933032ac024973",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phyloP100way/hg38.phyloP100way.bw"
+    },
+    "variant_summary.txt.gz": {
+      "bytes": 458480521,
+      "md5": "7f64e1f49cf025d0f02757a621971c40",
+      "sha256": "dcaceeef53664d137d1166da43685d46e1c5684269fc3217016c1c07607b33ac",
+      "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz"
+    }
+  },
+  "reproducible_conservation_audit": {
+    "headline_7125_coverage": {
+      "coverage_rate": 1.0,
+      "phastCons100way_non_null": 7125,
+      "phyloP100way_non_null": 7125
+    },
+    "scored_missense_1328_coverage": {
+      "coverage_rate": 1.0,
+      "phastCons100way_non_null": 1328,
+      "phyloP100way_non_null": 1328
+    },
+    "tracks": [
+      "hg38.phyloP100way.bw",
+      "hg38.phastCons100way.bw"
+    ],
+    "training_fold_only_alignment_seed101_fold_ne_0": {
+      "n_training_variants": 5778,
+      "outer_test_touched": false,
+      "pearson_r_phastCons100way_vs_ensembl_conservation": 0.4872415403935695,
+      "pearson_r_phyloP100way_vs_ensembl_conservation": 0.4513368344138516,
+      "spearman_rho_phastCons100way_vs_ensembl_conservation": 0.5021299883170262,
+      "spearman_rho_phyloP100way_vs_ensembl_conservation": 0.47362302871657586
+    },
+    "ucsc_rest_spotcheck_max_abs_diff": {
+      "chr16:2496587": {
+        "abs_diff_phastCons": 0.0,
+        "abs_diff_phyloP": 0.055450122070312524,
+        "bigwig_phastCons": 1.0,
+        "bigwig_phyloP": 7.9720001220703125,
+        "rest_wib_phastCons": 1.0,
+        "rest_wib_phyloP": 7.91655
+      },
+      "chr4:43020345": {
+        "abs_diff_phastCons": 0.0,
+        "abs_diff_phyloP": 0.07452000953674309,
+        "bigwig_phastCons": 1.0,
+        "bigwig_phyloP": 3.490000009536743,
+        "rest_wib_phastCons": 1.0,
+        "rest_wib_phyloP": 3.41548
+      },
+      "chr5:69432526": {
+        "abs_diff_phastCons": 0.0,
+        "abs_diff_phyloP": 0.03862012969970685,
+        "bigwig_phastCons": 1.0,
+        "bigwig_phyloP": 5.064000129699707,
+        "rest_wib_phastCons": 1.0,
+        "rest_wib_phyloP": 5.02538
+      }
+    }
+  },
+  "v1_snapshot_audit": {
+    "ensembl_rest_v116_finding": "Ensembl REST v116 (/vep/human/region) no longer populates legacy Conservation=1 or AlphaMissense=1 plugin fields in transcript_consequences, explaining why v1 live inference blocked 4/5 models.",
+    "files_sha256": {
+      "annotation_cache.jsonl": "8c5a4871975d02b974ec7d0489c0efa431c131b9af50a601a10086b39de8a937",
+      "known_variants_7125.csv": "4bb5314d176c52397bb53198dd3ad2e8698f58cec371ab32ca81e33204de19fa",
+      "modeling_matrix.csv.gz": "225fbf1c5060baadd157149b2c43424614a0fd88550ce22ecc6920e3ca17aceb",
+      "plm_features.csv": "16b463e18e61445213228f924f6188c30549897fd294cc7f76b6f38a7125667b"
+    },
+    "headline_gene_groups": 167,
+    "headline_rows": 7125,
+    "matrix_rows": 8056,
+    "scored_missense_gene_groups": 135,
+    "scored_missense_rows": 1328
+  }
+}

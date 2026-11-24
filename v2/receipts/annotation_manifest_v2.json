@@ -1,0 +1,70 @@
+{
+  "elapsed_seconds": 7207.476048458993,
+  "generated_utc": "2026-11-20T07:57:24.235096+00:00",
+  "outputs_sha256": {
+    "data/processed/prospective_v2_modeling_matrix.csv.gz": "8f8f773e44965005bd312bb50b57f08972996cf459030226a212fe79ef71c8e1",
+    "data/processed/v1_v2_modeling_matrix.csv.gz": "2a749b4a33bf52438be9cc93340615ba52567f51ecd300dd5591d7d81a8cb30b"
+  },
+  "prospective_matrix_waterfall": {
+    "candidates_initial": 961,
+    "final_strata_counts": {
+      "All_Prospective_Ge1Star": {
+        "n": 957,
+        "n_gene_groups": 120,
+        "negative_blb": 162,
+        "positive_plp": 795
+      },
+      "HighConf_Ge2Star": {
+        "n": 268,
+        "n_gene_groups": 72,
+        "negative_blb": 25,
+        "positive_plp": 243
+      },
+      "Stratum_P_CodingNonTruncating": {
+        "n": 208,
+        "n_gene_groups": 54,
+        "negative_blb": 92,
+        "positive_plp": 116
+      },
+      "Stratum_P_Missense": {
+        "n": 120,
+        "n_gene_groups": 47,
+        "negative_blb": 11,
+        "positive_plp": 109
+      },
+      "Stratum_P_NewVariantInKnownGene": {
+        "n": 920,
+        "n_gene_groups": 104,
+        "negative_blb": 162,
+        "positive_plp": 758
+      },
+      "Stratum_P_UnseenGene": {
+        "n": 37,
+        "n_gene_groups": 16,
+        "negative_blb": 0,
+        "positive_plp": 37
+      }
+    },
+    "foundation_coverage_in_final": {
+      "am_scored": 118,
+      "am_scored_in_missense": 117,
+      "gpn_scored": 603
+    },
+    "pass_gnomad_af": 957,
+    "pass_gnomad_constraint": 957,
+    "pass_ucsc_conservation_final": 957,
+    "pass_vep_ok_single": 958
+  },
+  "protocol_freeze_sha256": "f2f01ba295f34dfc73989a31c5a7d5337211f1df05a9d2c8109575c53d1617ad",
+  "protocol_id": "HLV2-ZERO-LEAKAGE-2026-11-20",
+  "v1_matrix_summary": {
+    "ag_scored": 4050,
+    "am_scored_in_missense_1328": 1300,
+    "am_scored_total": 1309,
+    "gpn_scored": 5784,
+    "n_rows": 7125,
+    "plm_scored": 1328,
+    "ucsc_phastcons_present": 7125,
+    "ucsc_phylop_present": 7125
+  }
+}

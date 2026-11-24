@@ -1,0 +1,4 @@
+Notification recorded at 2026-11-20T04:40:04Z:
+Please review gnomAD data usage policies and API guidelines at:
+- https://gnomad.broadinstitute.org/policies
+- https://gnomad.broadinstitute.org/data#api

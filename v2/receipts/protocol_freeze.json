@@ -1,0 +1,24 @@
+{
+  "frozen_utc": "2026-11-20T05:04:40.061888+00:00",
+  "locked_files_sha256": {
+    "configs/protocol_v2.yaml": "42d49404f1b55c2659008ba7efc04950be1cb44bdf662d5c05adb91375f5959c",
+    "data/processed/prospective_clinvar_candidates.csv": "fe197c3267a4f46757bc4f32ca1f09451a24a35157173fcb261a9a97935c0ad9",
+    "receipts/m0_provenance_audit.json": "f896065e27b75e04fd3d6b8303929153bce4dd2986d54f582817f3765d4be11a"
+  },
+  "models_fitted": false,
+  "prospective_labels_used_for_tuning": false,
+  "protocol_id": "HLV2-ZERO-LEAKAGE-2026-11-20",
+  "raw_downloads_sha256": {
+    "AlphaMissense_hg38.tsv.gz": "0516cfd71c0767ac8f9c469252d429000e94e02c008b6e3a46d4b4646fcd3475",
+    "hg38.phastCons100way.bw": "920977066d9ef80b73d9d973f777ac50b6ed38bee53e3431451e40fbd824e568",
+    "hg38.phyloP100way.bw": "445fa3473c94fc209a6854692143371a57c05a387241e3de55933032ac024973",
+    "variant_summary.txt.gz": "dcaceeef53664d137d1166da43685d46e1c5684269fc3217016c1c07607b33ac"
+  },
+  "stage": "Stage-1-Protocol-Freeze-Before-Model-Fitting",
+  "v1_readonly_inputs_sha256": {
+    "annotation_cache.jsonl": "8c5a4871975d02b974ec7d0489c0efa431c131b9af50a601a10086b39de8a937",
+    "known_variants_7125.csv": "4bb5314d176c52397bb53198dd3ad2e8698f58cec371ab32ca81e33204de19fa",
+    "modeling_matrix.csv.gz": "225fbf1c5060baadd157149b2c43424614a0fd88550ce22ecc6920e3ca17aceb",
+    "plm_features.csv": "16b463e18e61445213228f924f6188c30549897fd294cc7f76b6f38a7125667b"
+  }
+}

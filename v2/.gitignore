@@ -1,0 +1,13 @@
+# Virtual environment and Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Large raw external downloads (tracked via SHA-256 manifests in receipts/)
+data/raw/
+
+# Temporary / OS files
+*.tmp.*
+.DS_Store
