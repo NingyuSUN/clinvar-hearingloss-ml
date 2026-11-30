@@ -1,85 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
   <title id="title">Hearing-loss variant ML reaches 0.9971 AUC on unseen genes</title>
   <desc id="desc">The all-track classifier reached 0.9971 ROC-AUC on gene-held-out development data. The open model reached 0.9870 ROC-AUC on 957 prospective variants.</desc>
   <defs>
-    <clipPath id="frame"><rect x="1" y="1" width="1198" height="388" rx="12"/></clipPath>
+    <clipPath id="frame"><rect x="1" y="1" width="958" height="458" rx="12"/></clipPath>
     <marker id="arrow" viewBox="0 0 8 10" refX="7" refY="5" markerWidth="8" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
       <path d="M1 1 L7 5 L1 9" fill="none" stroke="#212427" stroke-width="1.5"/>
     </marker>
   </defs>
-  <rect x="1" y="1" width="1198" height="388" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="1" y="1" width="958" height="458" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
   <g clip-path="url(#frame)">
-    <rect x="1" y="1" width="299" height="388" fill="#03522D"/>
-    <rect x="1" y="340" width="299" height="49" fill="#0E3E1B"/>
-    <g stroke="#A8F0B8" stroke-width="1.5" fill="none">
-      <path d="M220 32 H234 L246 44 H272 M220 44 H234 L246 32 H272"/>
-      <path d="M220 55 H272" stroke="#29BA74"/>
-      <path d="M226 51 V59 M237 51 V59 M249 51 V59 M260 51 V59"/>
+    <rect x="1" y="1" width="254" height="458" fill="#03522D"/>
+    <rect x="1" y="410" width="254" height="49" fill="#0E3E1B"/>
+    <g stroke="#A8F0B8" stroke-width="1.65" fill="none">
+      <path d="M173.8 29.2 H189.2 L202.4 42.4 H231 M173.8 42.4 H189.2 L202.4 29.2 H231"/>
+      <path d="M173.8 54.5 H231" stroke="#29BA74"/>
+      <path d="M180.4 50.1 V58.9 M192.5 50.1 V58.9 M205.7 50.1 V58.9 M217.8 50.1 V58.9"/>
     </g>
-    <text x="27" y="47" font-size="11" fill="#A8F0B8" font-weight="700" letter-spacing="1.1">VARIANT CLASSIFICATION</text>
-    <text x="26" y="105" font-size="29" fill="#FFFFFF" font-weight="700">ClinVar</text>
-    <text x="26" y="141" font-size="29" fill="#FFFFFF" font-weight="700">HearingLoss ML</text>
-    <text x="27" y="176" font-size="15" fill="#FFFFFF">Gene-Held-Out &amp; Prospective</text>
-    <text x="27" y="196" font-size="15" fill="#FFFFFF">Variant Pathogenicity</text>
-    <path d="M27 215 H273 M27 256 H273 M27 297 H273" fill="none" stroke="#29BA74" stroke-width="1"/>
-    <text x="27" y="242" font-size="15" fill="#FFFFFF" font-weight="600">Python / PyTorch</text>
-    <text x="27" y="283" font-size="15" fill="#FFFFFF" font-weight="600">SHAP attribution</text>
-    <text x="27" y="324" font-size="15" fill="#FFFFFF" font-weight="600">CI verification</text>
-    <text x="27" y="370" font-size="12" fill="#A8F0B8" font-weight="600">Open source  ·  MIT code</text>
+    <text x="24" y="38" font-size="13" fill="#A8F0B8" font-weight="700" letter-spacing="0.8">VARIANT</text>
+    <text x="24" y="56" font-size="13" fill="#A8F0B8" font-weight="700" letter-spacing="0.8">CLASSIFICATION</text>
+    <text x="23" y="107" font-size="26" fill="#FFFFFF" font-weight="700" letter-spacing="-0.3">ClinVar</text>
+    <text x="23" y="139" font-size="26" fill="#FFFFFF" font-weight="700" letter-spacing="-0.3">HearingLoss ML</text>
+    <text x="24" y="181" font-size="16" fill="#FFFFFF">Gene-Held-Out &amp;</text>
+    <text x="24" y="202" font-size="16" fill="#FFFFFF">Prospective Variant</text>
+    <text x="24" y="223" font-size="16" fill="#FFFFFF">Pathogenicity</text>
+    <path d="M24 248 H231 M24 299 H231 M24 350 H231" fill="none" stroke="#29BA74" stroke-width="1"/>
+    <text x="24" y="280" font-size="15.5" fill="#FFFFFF" font-weight="600">Python / PyTorch</text>
+    <text x="24" y="331" font-size="15.5" fill="#FFFFFF" font-weight="600">SHAP attribution</text>
+    <text x="24" y="382" font-size="15.5" fill="#FFFFFF" font-weight="600">CI verification</text>
+    <text x="24" y="439" font-size="14" fill="#A8F0B8" font-weight="600">Open source · MIT code</text>
   </g>
   <g>
-    <text x="336" y="35" font-size="11" fill="#7A8086" font-weight="700" letter-spacing="1.2">STATISTICAL GENETICS  /  MODEL EVALUATION</text>
-    <text x="336" y="71" font-size="25" fill="#03522D" font-weight="700">Hearing-loss variant ML reaches 0.9971 AUC on unseen genes</text>
-    <text x="336" y="99" font-size="14" fill="#575757">Gene-held-out &amp; prospective ClinVar pathogenicity benchmark with ESM-1v disentanglement.</text>
+    <text x="285" y="32" font-size="13" fill="#575757" font-weight="700" letter-spacing="1">STATISTICAL GENETICS / MODEL EVALUATION</text>
+    <text x="285" y="70" font-size="27" fill="#03522D" font-weight="700">Hearing-loss variant ML reaches</text>
+    <text x="285" y="101" font-size="27" fill="#03522D" font-weight="700">0.9971 AUC on unseen genes</text>
+    <text x="285" y="132" font-size="16" fill="#575757">Gene-held-out &amp; prospective ClinVar pathogenicity</text>
+    <text x="285" y="153" font-size="16" fill="#575757">benchmark with ESM-1v disentanglement.</text>
   </g>
   <g aria-label="ClinVar &amp; Conservation → Gene-Held-Out Split → Foundation Disentanglement → Prospective Validation">
-    <path d="M893 149 H1021" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <path d="M465 149 H593" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <path d="M679 149 H807" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <circle cx="1064" cy="149" r="24" fill="none" stroke="#29BA74" stroke-dasharray="5,4"/>
+    <path d="M394 201 H490" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M558 201 H654" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M722 201 H818" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <circle cx="852" cy="201" r="26" fill="none" stroke="#29BA74" stroke-dasharray="5,4"/>
     <g text-anchor="middle">
-      <circle cx="422" cy="149" r="15" fill="#03522D"/>
-      <text x="422" y="154" font-size="15" fill="#FFFFFF" font-weight="700">1</text>
-      <text x="422" y="199" font-size="15" fill="#212427" font-weight="700">ClinVar &amp;</text>
-      <text x="422" y="218" font-size="15" fill="#212427" font-weight="700">Conservation</text>
+      <circle cx="360" cy="201" r="18" fill="#03522D"/>
+      <text x="360" y="207" font-size="17" fill="#FFFFFF" font-weight="700">1</text>
+      <text x="360" y="249" font-size="15.5" fill="#212427" font-weight="700">ClinVar &amp;</text>
+      <text x="360" y="269" font-size="15.5" fill="#212427" font-weight="700">Conservation</text>
     </g>
     <g text-anchor="middle">
-      <circle cx="636" cy="149" r="15" fill="#29BA74"/>
-      <text x="636" y="154" font-size="15" fill="#0E3E1B" font-weight="700">2</text>
-      <text x="636" y="199" font-size="15" fill="#212427" font-weight="700">Gene-Held-Out</text>
-      <text x="636" y="218" font-size="15" fill="#212427" font-weight="700">Split</text>
+      <circle cx="524" cy="201" r="18" fill="#29BA74"/>
+      <text x="524" y="207" font-size="17" fill="#03522D" font-weight="700">2</text>
+      <text x="524" y="249" font-size="15.5" fill="#212427" font-weight="700">Gene-Held-Out</text>
+      <text x="524" y="269" font-size="15.5" fill="#212427" font-weight="700">Split</text>
     </g>
     <g text-anchor="middle">
-      <circle cx="850" cy="149" r="15" fill="#03522D"/>
-      <text x="850" y="154" font-size="15" fill="#FFFFFF" font-weight="700">3</text>
-      <text x="850" y="199" font-size="15" fill="#212427" font-weight="700">Foundation</text>
-      <text x="850" y="218" font-size="15" fill="#212427" font-weight="700">Disentanglement</text>
+      <circle cx="688" cy="201" r="18" fill="#03522D"/>
+      <text x="688" y="207" font-size="17" fill="#FFFFFF" font-weight="700">3</text>
+      <text x="688" y="249" font-size="15.5" fill="#212427" font-weight="700">Foundation</text>
+      <text x="688" y="269" font-size="15.5" fill="#212427" font-weight="700">Disentanglement</text>
     </g>
     <g text-anchor="middle">
-      <circle cx="1064" cy="149" r="15" fill="#29BA74"/>
-      <text x="1064" y="154" font-size="15" fill="#0E3E1B" font-weight="700">4</text>
-      <text x="1064" y="199" font-size="15" fill="#212427" font-weight="700">Prospective</text>
-      <text x="1064" y="218" font-size="15" fill="#212427" font-weight="700">Validation</text>
+      <circle cx="852" cy="201" r="18" fill="#29BA74"/>
+      <text x="852" y="207" font-size="17" fill="#03522D" font-weight="700">4</text>
+      <text x="852" y="249" font-size="15.5" fill="#212427" font-weight="700">Prospective</text>
+      <text x="852" y="269" font-size="15.5" fill="#212427" font-weight="700">Validation</text>
     </g>
   </g>
   <g aria-label="Reported benchmark results">
-    <path d="M336 243 H1164" stroke="#D9D9D9" fill="none"/>
-    <rect x="336" y="243" width="268" height="126" rx="6" fill="#D7FDEA"/>
+    <path d="M285 292 H932" stroke="#E2E8F0" fill="none"/>
+    <rect x="285" y="292" width="235" height="146" rx="6" fill="#D7FDEA"/>
     <g>
-      <text x="360" y="298" font-size="38" fill="#03522D" font-weight="700">0.9971</text>
-      <text x="360" y="326" font-size="15" fill="#212427" font-weight="700">Gene-held-out ROC-AUC</text>
-      <text x="360" y="346" font-size="13" fill="#575757">All foundation tracks</text>
+      <text x="299" y="349" font-size="40" fill="#03522D" font-weight="700">0.9971</text>
+      <text x="299" y="379" font-size="15.5" fill="#212427" font-weight="700">Gene-held-out ROC-AUC</text>
+      <text x="299" y="405" font-size="13.5" fill="#575757">All foundation tracks</text>
     </g>
     <g>
-      <text x="640" y="298" font-size="38" fill="#197A56" font-weight="700">0.9870</text>
-      <text x="640" y="326" font-size="15" fill="#212427" font-weight="700">Prospective ROC-AUC</text>
-      <text x="640" y="346" font-size="13" fill="#575757">Open model · 957 variants</text>
+      <text x="541" y="349" font-size="40" fill="#197A56" font-weight="700">0.9870</text>
+      <text x="541" y="379" font-size="15.5" fill="#212427" font-weight="700">Prospective ROC-AUC</text>
+      <text x="541" y="405" font-size="13.5" fill="#575757">Open model · 957 variants</text>
     </g>
     <g>
-      <text x="920" y="298" font-size="38" fill="#197A56" font-weight="700">+7.03 pp</text>
-      <text x="920" y="326" font-size="15" fill="#212427" font-weight="700">Missense recall gain</text>
-      <text x="920" y="346" font-size="13" fill="#575757">Pooled calibration · ESM-1v</text>
+      <text x="742" y="349" font-size="40" fill="#197A56" font-weight="700">+7.03 pp</text>
+      <text x="742" y="379" font-size="15.5" fill="#212427" font-weight="700">Missense recall gain</text>
+      <text x="742" y="405" font-size="13.5" fill="#575757">Pooled calibration · ESM-1v</text>
     </g>
   </g>
-  <rect x="1" y="1" width="1198" height="388" rx="12" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="1" y="1" width="958" height="458" rx="12" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
 </svg>
