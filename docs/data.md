@@ -69,7 +69,7 @@ first value.
 
 `ensembl_conservation` is a single comparative-genomics conservation score at the
 variant position. Its provenance (release, coordinate mapping) is **not fully
-re-audited** in this cycle — see `docs/limitations.md`.
+re-audited** in this cycle — see `docs/LIMITATIONS.md`.
 
 ## Matrix schema
 

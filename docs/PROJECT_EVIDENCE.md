@@ -111,7 +111,7 @@ python predict/render_variant_report.py --predictions demo_output/predictions.js
 This runs saved models without new training or live annotation. Full statistical
 reproduction of the revised intervals additionally needs archived per-variant
 out-of-fold predictions, which are not shipped in the public repository.
-The public [training instructions](../README.md#evaluation-and-reproduction)
+The public [training instructions](../notebooks/README.md)
 instead rebuild the evaluation from the committed modelling matrix.
 
 [Historical CI success for the pinned commit, 24 September 2026](https://github.com/NingyuSUN/clinvar-hearingloss-ml/actions/runs/35964717005)
@@ -127,6 +127,6 @@ circularity. Pretrained-score overlap and hearing-loss-specific label attributio
 also require further audit. SHAP and ablation are descriptive evidence, not
 causal or clinical validation.
 
-[Model card](../MODEL_CARD.md) · [Limitations](limitations.md) ·
+[Model card](../MODEL_CARD.md) · [Limitations](LIMITATIONS.md) ·
 [Current project status](../PROJECT_STATUS.md)
 

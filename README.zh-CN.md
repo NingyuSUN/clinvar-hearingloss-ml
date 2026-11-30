@@ -141,5 +141,5 @@ python tools/validate_public_artifacts.py
 ### 适用范围与局限性
 
 - **严禁临床诊断使用：** VUS 与解读冲突变异均已从二分类真值中剔除；模型概率与基础模型分数仅反映统计规律与预测分子效应。
-- **ACMG 证据部分同源性：** 人群等位基因频率（`gnomAD` `BA1`/`BS1`/`PM2`）及进化保守性（`PP3`/`BP4`）本身参与上游 ClinVar 实验室判读，已解决变异上的高判别力部分源于证据结构重叠（详见 [`docs/limitations.md`](docs/limitations.md)）。
+- **ACMG 证据部分同源性：** 人群等位基因频率（`gnomAD` `BA1`/`BS1`/`PM2`）及进化保守性（`PP3`/`BP4`）本身参与上游 ClinVar 实验室判读，已解决变异上的高判别力部分源于证据结构重叠（详见 [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md)）。
 - **文档导航：** [完整中文结果报告 (`v2/reports/RESULTS.zh-CN.md`)](v2/reports/RESULTS.zh-CN.md) · [英文完整结果报告 (`v2/reports/RESULTS.md`)](v2/reports/RESULTS.md) · [预注册协议 (`v2/docs/PROTOCOL.md`)](v2/docs/PROTOCOL.md) · [基线方法 (`docs/methods.md`)](docs/methods.md) · [SHAP 归因 (`docs/shap.md`)](docs/shap.md) · [错义四组实验包 (`experiments/esm_missense_2x2/`)](experiments/esm_missense_2x2/README.md) · [项目状态 (`PROJECT_STATUS.md`)](PROJECT_STATUS.md) · [缓存基线模型卡片 (`MODEL_CARD.md`)](MODEL_CARD.md) · [校准模型卡片 (`v2/MODEL_CARD.md`)](v2/MODEL_CARD.md)。

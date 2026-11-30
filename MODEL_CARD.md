@@ -12,7 +12,7 @@ footnote: the split comparison shows sensitivity to gene overlap, but does not b
 itself identify the mechanism behind the entire performance gap.
 
 This is a research/portfolio project, not a validated clinical tool. See
-`docs/limitations.md` for the full limitations list.
+`docs/LIMITATIONS.md` for the full limitations list.
 
 A second, separate deliverable lives in `predict/`: a downloadable CLI that
 scores a variant against **five** related models (18 features only, GPN only,
@@ -47,7 +47,7 @@ distinct entry points with very different guarantees:
 - **Not a clinical diagnostic tool.** No claim is made about performance on
   variants a clinician would actually need help with (VUS / Conflicting are
   excluded from training and evaluation by construction — see
-  `docs/limitations.md`).
+  `docs/LIMITATIONS.md`).
 - Not validated on any cohort outside the ClinVar hearing-loss gene panel used
   here, and not re-evaluated against newer ClinVar releases.
 - The R90 (90% recall) operating point is a single global threshold; per
@@ -103,7 +103,7 @@ neither clinical probability calibration nor independent external validity.
   gene-held-out CV they generalise to unseen genes but cannot capture
   within-gene variant-level differences.
 - The conservation feature's exact provenance and the ClinVar
-  phenotype-condition mapping are not fully audited (`docs/limitations.md`).
+  phenotype-condition mapping are not fully audited (`docs/LIMITATIONS.md`).
 - **A documentation correction is on record**: a 2026-09-11 commit renamed
   the "coding non-truncating" cohort's occurrences of "missense" throughout
   the docs, since that 3,121-row subset is actually 1,329 missense / 1,733
