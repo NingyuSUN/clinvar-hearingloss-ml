@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="docs/assets/hero-overview.svg" width="100%"
-       alt="ClinVar HearingLoss ML — gene-held-out evaluation and prospective validation of hearing-loss variant classifiers" />
+       alt="ClinVar HearingLoss ML predicts hearing-loss variant pathogenicity with 0.9971 ROC-AUC on unseen genes. The open model reaches 0.9870 ROC-AUC on 957 prospective variants." />
 </h1>
 
 <p align="center">

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
-  <title id="title">ClinVar HearingLoss ML — evaluation pipeline and results</title>
+  <title id="title">Hearing-loss variant ML reaches 0.9971 AUC on unseen genes</title>
   <desc id="desc">The all-track classifier reached 0.9971 ROC-AUC on gene-held-out development data. The open model reached 0.9870 ROC-AUC on 957 prospective variants.</desc>
   <defs>
     <clipPath id="frame"><rect x="1" y="1" width="1198" height="388" rx="12"/></clipPath>
@@ -29,8 +29,8 @@
   </g>
   <g>
     <text x="336" y="35" font-size="11" fill="#7A8086" font-weight="700" letter-spacing="1.2">STATISTICAL GENETICS  /  MODEL EVALUATION</text>
-    <text x="335" y="71" font-size="26" fill="#03522D" font-weight="700">Test pathogenicity predictions on unseen genes</text>
-    <text x="336" y="99" font-size="14" fill="#575757">Hold out gene groups during development, then score newly resolved ClinVar variants.</text>
+    <text x="336" y="71" font-size="25" fill="#03522D" font-weight="700">Hearing-loss variant ML reaches 0.9971 AUC on unseen genes</text>
+    <text x="336" y="99" font-size="14" fill="#575757">Gene-held-out &amp; prospective ClinVar pathogenicity benchmark with ESM-1v disentanglement.</text>
   </g>
   <g aria-label="ClinVar &amp; Conservation → Gene-Held-Out Split → Foundation Disentanglement → Prospective Validation">
     <path d="M893 149 H1021" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
