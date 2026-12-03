@@ -19,7 +19,7 @@
   "stage": "Stage-2-Predictions-Sealed-Before-Test-Evaluation",
   "test_metrics_computed": false,
   "upstream_sha256": {
-    "receipts/annotation_manifest_v2.json": "dc9e90703923bfd30ee518aae942f081f659b44044b44b321227a381da7e2093",
-    "receipts/protocol_freeze.json": "f2f01ba295f34dfc73989a31c5a7d5337211f1df05a9d2c8109575c53d1617ad"
+    "receipts/annotation_manifest_v2.json": "ad3a7280359f7935126aaeb7cff047b6d5c1d7dac9170a97191238d563d67e88",
+    "receipts/protocol_freeze.json": "61da61ffe6a06dfdab3e4ec0e7f4d27921dac96472054b6db26bc523a5c60d5e"
   }
 }

@@ -27,8 +27,8 @@ def main():
 
     result = json.loads((args.statistics / 'summary.json').read_text())
     assert digest(args.predictions) == result['input_sha256']
-    frame = pd.read_csv(args.predictions, dtype={'VariationID': str, 'group': str},
-                        float_precision='round_trip')
+    rt_kw = {} if int(pd.__version__.split('.')[0]) >= 3 else {'float_precision': 'round_trip'}
+    frame = pd.read_csv(args.predictions, dtype={'VariationID': str, 'group': str}, **rt_kw)
     assert len(frame) == 4 * 1328 * 10
     assert not frame.duplicated(['arm', 'VariationID', 'seed']).any()
     assert (frame.decision == (frame.score >= frame.threshold).astype(int)).all()

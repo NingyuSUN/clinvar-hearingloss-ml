@@ -16,7 +16,7 @@ hardware_constraints:
     HLPATH_NTHREAD: "8"
 
 v1_reference_inputs:
-  repo_path: /home/seedna2/.gemini/antigravity/brain/c94c7cdc-dbd8-40be-8165-c1c697fb97c6/scratch/repos/clinvar-hearingloss-ml
+  repo_path: ".."
   read_only: true
   cohorts:
     matrix_all_rows: 8056

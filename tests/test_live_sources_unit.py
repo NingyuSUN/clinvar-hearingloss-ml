@@ -45,6 +45,20 @@ def test_verified_absence_matches_all_frozen_absent_rows(monkeypatch):
     assert len(absent) == 2085
     assert all(v == features['p4_freq_log10']['value'] for v in absent)
 
+    # Real gnomAD v4 GraphQL response for absent variants includes "Variant not found" error alongside null variant
+    response(monkeypatch, {'errors': [{'message': 'Variant not found'}], 'data': {'variant': None}})
+    absent_graphql = ls.fetch_gnomad_af('16', 2496587, 'G', 'C')
+    assert absent_graphql == features
+
+
+def test_vep_stop_gained_in_3prime_utr_not_flagged_as_truncating(monkeypatch):
+    record = vep_record()
+    record['transcript_consequences'][0]['consequence_terms'] = ['stop_gained', '3_prime_UTR_variant']
+    response(monkeypatch, [record], 'get')
+    parsed = ls.fetch_vep('16', 2496587, 'G', 'C')
+    assert parsed['features']['p1_has_stop_gained']['value'] == 0.0
+    assert parsed['variant_type'] is None
+
 
 @pytest.mark.parametrize('part', [{'af': .1, 'an': 100}, {'af': .1, 'an': 100, 'filters': None},
     {'af': float('nan'), 'an': 100, 'filters': []}, {'af': 1.1, 'an': 100, 'filters': []},

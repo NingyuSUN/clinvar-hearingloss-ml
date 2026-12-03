@@ -18,8 +18,8 @@ Version 2 resolves all four scientific and software engineering bottlenecks iden
 |---|---|---:|---|
 | `Repro18` | 17 interpretable consequence/AF/constraint/domain features + UCSC `phyloP100way` & `phastCons100way` (19 cols) | Yes (100%) | Interpretable calibrated baseline |
 | `Repro18_GPN` | `Repro18` + 3 `GPN-Star` LLR checkpoints (`v100`, `m447`, `p243`) + `gpn_scored` | Yes (100%) | Open DNA-LM augmented classifier |
-| `Full_Open_v2` | `Repro18` + `GPN-Star` + `AlphaMissense` (`am_pathogenicity`, `am_scored`) | Yes (100%) | **Primary deployable research model** |
-| `Full_AllTracks_v2` | `Full_Open_v2` + `ESM-1v`/`ESM-2` + AlphaGenome `SPLICE_SITES` & `AVI` | Optional (`--api-key`) | Maximum-signal research benchmark |
+| `Full_Open_v2` | `Repro18` + `GPN-Star` + `AlphaMissense` (`am_pathogenicity`, `am_scored`) | Yes (`--alphamissense-tsv` for coding SNVs) | **Primary deployable research model** |
+| `Full_AllTracks_v2` | `Full_Open_v2` + `ESM-1v`/`ESM-2` + AlphaGenome `SPLICE_SITES` & `AVI` | Optional (`--alphamissense-tsv`, `--plm-scores`, `--api-key`) | Maximum-signal research benchmark |
 
 ---
 

@@ -1,7 +1,7 @@
 {
   "frozen_utc": "2026-11-20T05:04:40.061888+00:00",
   "locked_files_sha256": {
-    "configs/protocol_v2.yaml": "42d49404f1b55c2659008ba7efc04950be1cb44bdf662d5c05adb91375f5959c",
+    "configs/protocol_v2.yaml": "667d0f33ca0d6b9f304f2efc4e140fd00cb286610fa6343df43e392b1c9acb44",
     "data/processed/prospective_clinvar_candidates.csv": "fe197c3267a4f46757bc4f32ca1f09451a24a35157173fcb261a9a97935c0ad9",
     "receipts/m0_provenance_audit.json": "f896065e27b75e04fd3d6b8303929153bce4dd2986d54f582817f3765d4be11a"
   },

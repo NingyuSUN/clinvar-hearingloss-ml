@@ -101,10 +101,15 @@ def validate_cohort(data, expected=True):
                           'gene_groups': 135}, 'missense denominator mismatch')
 
 
+def _read_csv_rt(path, **kwargs):
+    extra = {} if int(pd.__version__.split('.')[0]) >= 3 else {'float_precision': 'round_trip'}
+    return pd.read_csv(path, **kwargs, **extra)
+
+
 def load_data(matrix_path, plm_path, expected=True):
     matrix = features.load_matrix(matrix_path)
     validate_ids(matrix, 'matrix')
-    pf = pd.read_csv(plm_path, float_precision='round_trip')
+    pf = _read_csv_rt(plm_path)
     validate_ids(pf, 'PLM features')
     validate_scored(pf, 'PLM features')
     data = plm.attach_plm_features(matrix, pf)
@@ -285,8 +290,7 @@ def validate_checkpoint(path, binding, identity):
 
 
 def read_predictions(path):
-    return pd.read_csv(path, dtype={'VariationID': str, 'gene_group': str},
-                       float_precision='round_trip')
+    return _read_csv_rt(path, dtype={'VariationID': str, 'gene_group': str})
 
 
 def predictions(frame, scores, threshold, identity):

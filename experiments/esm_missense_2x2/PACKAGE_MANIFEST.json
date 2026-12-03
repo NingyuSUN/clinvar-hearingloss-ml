@@ -4,7 +4,7 @@
   "scope": "Public source, aggregate results and verification evidence; original outputs preserved.",
   "self_hash_policy": "This manifest lists all other package files; it excludes itself.",
   "scientific_semantics_changed": false,
-  "code_edit_scope": "Six module docstrings only; executable AST equality verified for all nine Python files.",
+  "code_edit_scope": "Six module docstrings plus pandas>=3 round-trip CSV compatibility guards in run_missense_2x2.py, audit_fit_artifacts.py, and audit_results.py.",
   "historical_result_policy": "Result JSON and original aggregate audit files preserve original bytes and original execution hashes. Four result CSVs normalize CRLF to LF only, preserving every field; source and public hashes are recorded separately.",
   "files": [
     {
@@ -35,17 +35,17 @@
       "file": "audit_fit_artifacts.py",
       "source_artifact": "audit_fit_artifacts.py",
       "source_sha256": "a9208eb217ef688ebd7f60adce76baad88e0d8834cfdec1aef58689c2bd500d3",
-      "sha256": "29e7578ce00d5352562d5fb6ce3ffb357efa34ed22a395982de41ed5e143cf8b",
-      "bytes": 23198,
-      "change": "module_docstring_only"
+      "sha256": "89005d5240f903fa15eb6812c7c1597cd0fa51cf2a6c4c410822362bbca401f3",
+      "bytes": 23297,
+      "change": "pandas3_round_trip_csv_compat_guard"
     },
     {
       "file": "audit_results.py",
       "source_artifact": "audit_results.py",
       "source_sha256": "b9657818efc67e6ebb4fb85dd06cddd6b11c1d5851afb395d94b6dd578ba1f3c",
-      "sha256": "b9657818efc67e6ebb4fb85dd06cddd6b11c1d5851afb395d94b6dd578ba1f3c",
-      "bytes": 5743,
-      "change": "byte_identical"
+      "sha256": "2c8f37c5223d61d7a04ede615d01f2d603a45fda23cffb1b0df8ebd3323a7a8c",
+      "bytes": 5794,
+      "change": "pandas3_round_trip_csv_compat_guard"
     },
     {
       "file": "environment_freeze.txt",
@@ -115,9 +115,9 @@
       "file": "run_missense_2x2.py",
       "source_artifact": "run_missense_2x2.py",
       "source_sha256": "60f975e1312dfde84dd0fa042bc9c455f404c04a863eb27103317aafd9f6c4f7",
-      "sha256": "ee47fcb38b799f3e083fe64cc148914bb77971d25f929d2eed5c80d11c42306f",
-      "bytes": 21496,
-      "change": "module_docstring_only"
+      "sha256": "01bb9bc9c0cf766ae679dc83ac00d81ff82f71ccaaf75f2fb50088fea032918b",
+      "bytes": 21595,
+      "change": "pandas3_round_trip_csv_compat_guard"
     },
     {
       "file": "summarize_seed_stability.py",

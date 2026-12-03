@@ -130,11 +130,11 @@ def fetch_ucsc_conservation_live(
             timeout=timeout,
             params={"genome": "hg38", "track": track, "chrom": ucsc_chr, "start": start, "end": end},
         )
-        rows = payload.get(track, []) if isinstance(payload, dict) else []
+        if not isinstance(payload, dict) or not isinstance(payload.get(track), list):
+            raise AnnotationError(f"ucsc_invalid_{track}")
+        rows = payload[track]
         vals = [float(r["value"]) for r in rows if isinstance(r, dict) and "value" in r and math.isfinite(float(r["value"]))]
-        if not vals:
-            raise AnnotationError(f"ucsc_missing_{track}")
-        scores[col] = float(max(vals))
+        scores[col] = float(max(vals)) if vals else float("nan")
     return scores
 
 

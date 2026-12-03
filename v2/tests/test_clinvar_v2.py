@@ -142,6 +142,12 @@ def test_cryptographic_sha256_seal_chain() -> None:
     assert summ["verified_seals_sha256"]["protocol_freeze_sha256"] == sha256_file(freeze_p)
     assert summ["verified_seals_sha256"]["prediction_seal_sha256"] == sha256_file(seal_p)
 
+    addendum = read_json(REPO_ROOT / "receipts" / "public_sanitization_addendum.json")
+    assert addendum["scientific_bytes_changed"] is False
+    for rel, expected in addendum["refreshed_post_sanitization_sha256"].items():
+        assert sha256_file(REPO_ROOT / rel) == expected
+        assert addendum["original_pre_sanitization_sha256"][rel] != expected
+
 
 def test_predict_v2_offline_and_mocked_live_both_key_paths(tmp_path: Path) -> None:
     """Verify predict_v2.py CLI offline scoring, tamper rejection, and live mocked scoring with/without API key."""
@@ -206,6 +212,22 @@ def test_predict_v2_offline_and_mocked_live_both_key_paths(tmp_path: Path) -> No
         {"variant_key": "2-1000000-C-T", "gpn_v100": -1.2, "gpn_m447": -0.9, "gpn_p243": -0.8, "gpn_scored": 1},
     ])
 
+    import gzip
+
+    am_tsv = tmp_path / "mock_am.tsv.gz"
+    with gzip.open(am_tsv, "wt", encoding="utf-8") as gz:
+        gz.write("#CHROM\tPOS\tREF\tALT\tgenome\tuniprot_id\ttranscript_id\tprotein_variant\tam_pathogenicity\tam_class\n")
+        gz.write("chr16\t2496588\tG\tA\thg38\tQ9ULP9\tENST00000646147.1\tR100Q\t0.912\tlikely_pathogenic\n")
+        gz.write("chr2\t1000000\tC\tT\thg38\tP56693\tENST00000396884.1\tA50V\t0.145\tlikely_benign\n")
+
+    plm_csv = tmp_path / "mock_plm.csv"
+    plm_csv.write_text(
+        "variant_key,esm1v_llr,esm2_llr,plm_scored\n"
+        "16-2496588-G-A,-9.4,-8.7,1\n"
+        "2-1000000-C-T,-1.1,-0.9,1\n",
+        encoding="utf-8",
+    )
+
     with (
         patch.object(predict_v2, "batch_fetch_vep", return_value=fake_vep),
         patch.object(predict_v2, "batch_fetch_gnomad_af", return_value=fake_af),
@@ -214,25 +236,103 @@ def test_predict_v2_offline_and_mocked_live_both_key_paths(tmp_path: Path) -> No
         patch.object(predict_v2, "batch_fetch_gpn_star", return_value=fake_gpn),
         patch.object(predict_v2, "fetch_alphagenome_live", return_value={"ag_avi": 1.45, "ag_splice_sites": 0.12}),
     ):
-        # 1. Key-absent path
+        # 1. Key-absent & external-TSV-absent path: coding SNVs skip Full_Open_v2 instead of faking am_scored=0
         norm = [predict_v2._normalize_input_row(r) for r in pd.read_csv(sample_csv).to_dict("records")]
         ann_no_key = predict_v2.annotate_live_rows(norm, api_key=None)
         b = predict_v2.BundleV2(bundle_dir)
-        s_known = b.score_row(ann_no_key["16-2496588-G-A"]["features"], "TBC1D24", "coding_nontruncating", has_alphagenome=False)
+        s_known = b.score_row(
+            ann_no_key["16-2496588-G-A"]["features"],
+            "TBC1D24",
+            "coding_nontruncating",
+            has_alphagenome=False,
+            has_alphamissense=ann_no_key["16-2496588-G-A"]["has_alphamissense"],
+            has_plm=ann_no_key["16-2496588-G-A"]["has_plm"],
+        )
         assert s_known["group_context"] == "known_gene_held_out"
         assert len(s_known["routed_folds"]) == 1
-        assert s_known["models"]["Full_Open_v2"]["status"] == "scored_calibrated_v2"
+        assert s_known["models"]["Repro18"]["status"] == "scored_calibrated_v2"
+        assert s_known["models"]["Repro18_GPN"]["status"] == "scored_calibrated_v2"
+        assert s_known["models"]["Full_Open_v2"]["status"] == "skipped_alphamissense_tsv_absent"
         assert s_known["models"]["Full_AllTracks_v2"]["status"] == "skipped_optional_alphagenome_key_absent"
 
-        s_unseen = b.score_row(ann_no_key["2-1000000-C-T"]["features"], "SOX10", "coding_nontruncating", has_alphagenome=False)
+        s_unseen = b.score_row(
+            ann_no_key["2-1000000-C-T"]["features"],
+            "SOX10",
+            "coding_nontruncating",
+            has_alphagenome=False,
+            has_alphamissense=ann_no_key["2-1000000-C-T"]["has_alphamissense"],
+            has_plm=ann_no_key["2-1000000-C-T"]["has_plm"],
+        )
         assert s_unseen["group_context"] == "novel_gene_context"
         assert s_unseen["routed_folds"] == [0, 1, 2, 3, 4]
 
-        # 2. Key-present path
-        ann_with_key = predict_v2.annotate_live_rows(norm, api_key="mock-ag-key")
-        s_with_ag = b.score_row(ann_with_key["16-2496588-G-A"]["features"], "TBC1D24", "coding_nontruncating", has_alphagenome=True)
+        # 2. Key-present + AM TSV without PLM: Full_Open_v2 scores, Full_AllTracks_v2 skips PLM cleanly
+        ann_am_only = predict_v2.annotate_live_rows(norm, api_key="mock-ag-key", alphamissense_tsv=am_tsv)
+        s_am_only = b.score_row(
+            ann_am_only["16-2496588-G-A"]["features"],
+            "TBC1D24",
+            "coding_nontruncating",
+            has_alphagenome=True,
+            has_alphamissense=ann_am_only["16-2496588-G-A"]["has_alphamissense"],
+            has_plm=ann_am_only["16-2496588-G-A"]["has_plm"],
+        )
+        assert s_am_only["models"]["Full_Open_v2"]["status"] == "scored_calibrated_v2"
+        assert s_am_only["models"]["Full_AllTracks_v2"]["status"] == "skipped_plm_scores_absent"
+
+        # 3. Key-present + AM TSV + PLM scores: Full_AllTracks_v2 scores cleanly
+        ann_with_all = predict_v2.annotate_live_rows(
+            norm, api_key="mock-ag-key", alphamissense_tsv=am_tsv, plm_tsv=plm_csv
+        )
+        s_with_ag = b.score_row(
+            ann_with_all["16-2496588-G-A"]["features"],
+            "TBC1D24",
+            "coding_nontruncating",
+            has_alphagenome=True,
+            has_alphamissense=ann_with_all["16-2496588-G-A"]["has_alphamissense"],
+            has_plm=ann_with_all["16-2496588-G-A"]["has_plm"],
+        )
         assert s_with_ag["models"]["Full_AllTracks_v2"]["status"] == "scored_calibrated_v2"
         assert 0.0 < s_with_ag["models"]["Full_AllTracks_v2"]["calibrated_probability"] < 1.0
+
+    # 4. Duplicate variant_key, empty UCSC gap, wrong headers, and 0-row CSV contracts
+    bad_header_csv = tmp_path / "bad_header.csv"
+    bad_header_csv.write_text("VariationID,assembly,chrom,pos,ref,alt\n1,GRCh38,16,2496588,G,A\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="missing required columns"):
+        predict_v2._read_and_validate_input_csv(bad_header_csv)
+
+    empty_csv = tmp_path / "empty_rows.csv"
+    empty_csv.write_text("variant_id,assembly,chrom,pos,ref,alt\n", encoding="utf-8")
+    empty_out = tmp_path / "empty_out"
+    subprocess.run(
+        [sys.executable, str(REPO_ROOT / "predict_v2.py"), "--input", str(empty_csv), "--bundle", str(bundle_dir), "--output", str(empty_out)],
+        check=True,
+    )
+    empty_header = (empty_out / "predictions_v2_summary.csv").read_text(encoding="utf-8").splitlines()
+    assert len(empty_header) == 1
+    assert empty_header[0].split(",") == list(predict_v2.SUMMARY_CSV_COLUMNS)
+
+    dup_rows = [
+        predict_v2._normalize_input_row({"variant_id": "DUP_A", "assembly": "GRCh38", "chrom": "chr16", "pos": "2496588", "ref": "G", "alt": "A"}),
+        predict_v2._normalize_input_row({"variant_id": "DUP_B", "assembly": "GRCh38", "chrom": "16", "pos": "2496588", "ref": "G", "alt": "A"}),
+        predict_v2._normalize_input_row({"variant_id": "UCSC_FAIL", "assembly": "GRCh38", "chrom": "2", "pos": "1000000", "ref": "C", "alt": "T"}),
+    ]
+
+    def _mock_ucsc(chrom: str, pos: int, ref: str, session=None):
+        if str(chrom) == "16":
+            raise predict_v2.AnnotationError("ucsc_missing_phyloP100way")
+        raise predict_v2.AnnotationError("ucsc_http_503")
+
+    with (
+        patch.object(predict_v2, "batch_fetch_vep", return_value=fake_vep),
+        patch.object(predict_v2, "batch_fetch_gnomad_af", return_value=fake_af),
+        patch.object(predict_v2, "fetch_gnomad_constraints_by_gene", return_value=fake_gc),
+        patch.object(predict_v2, "fetch_ucsc_conservation_live", side_effect=_mock_ucsc),
+        patch.object(predict_v2, "batch_fetch_gpn_star", return_value=fake_gpn),
+    ):
+        ann_dup = predict_v2.annotate_live_rows(dup_rows, api_key=None)
+        assert ann_dup["16-2496588-G-A"]["error"] is None
+        assert np.isnan(ann_dup["16-2496588-G-A"]["features"]["ucsc_phylop100way"])
+        assert ann_dup["2-1000000-C-T"]["error"] == "ucsc_failed:ucsc_http_503"
 
     # 3. Bundle tamper check
     bad_bundle = tmp_path / "bad_bundle"

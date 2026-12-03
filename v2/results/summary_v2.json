@@ -22716,8 +22716,8 @@
   },
   "protocol_id": "HLV2-ZERO-LEAKAGE-2026-11-20",
   "verified_seals_sha256": {
-    "annotation_manifest_sha256": "dc9e90703923bfd30ee518aae942f081f659b44044b44b321227a381da7e2093",
-    "prediction_seal_sha256": "1513f5f9e97ab635d2e7f537f4bcd677b73da5765b1f2343529f9b787ade6ce9",
-    "protocol_freeze_sha256": "f2f01ba295f34dfc73989a31c5a7d5337211f1df05a9d2c8109575c53d1617ad"
+    "annotation_manifest_sha256": "ad3a7280359f7935126aaeb7cff047b6d5c1d7dac9170a97191238d563d67e88",
+    "prediction_seal_sha256": "2f49e901fd668418068c5a54eb30ef61dfbd71a8b691810c96e1afd4a9d8adbc",
+    "protocol_freeze_sha256": "61da61ffe6a06dfdab3e4ec0e7f4d27921dac96472054b6db26bc523a5c60d5e"
   }
 }

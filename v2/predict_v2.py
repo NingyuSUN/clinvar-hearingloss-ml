@@ -5,8 +5,9 @@ Usage:
   # Live novel variant scoring (queries Ensembl VEP, gnomAD v4/v2.1.1, UCSC phyloP/phastCons, GPN-Star):
   .venv/bin/python predict_v2.py --input examples_novel.csv --bundle models/bundle_v2 --output out_live/
 
-  # Optional AlphaGenome Atlas live scoring when ALPHAGENOME_API_KEY is available:
-  .venv/bin/python predict_v2.py --input examples_novel.csv --bundle models/bundle_v2 --output out_ag/ --api-key $ALPHAGENOME_API_KEY
+  # Include official AlphaMissense TSV to score Full_Open_v2 on coding SNVs, plus PLM + AlphaGenome for Full_AllTracks_v2:
+  .venv/bin/python predict_v2.py --input examples_novel.csv --bundle models/bundle_v2 --output out_all/ \
+    --alphamissense-tsv AlphaMissense_hg38.tsv.gz --plm-scores plm_scores.csv --api-key $ALPHAGENOME_API_KEY
 
   # Offline scoring on an already-annotated feature table:
   .venv/bin/python predict_v2.py --preannotated-matrix data/processed/prospective_v2_modeling_matrix.csv.gz --limit 5 --bundle models/bundle_v2 --output out_offline/
@@ -50,6 +51,69 @@ from hlv2.protocol import allele_shape_from_clinvar_or_vcf, consequence_class_fr
 REQUIRED_INPUT_COLS = ("variant_id", "assembly", "chrom", "pos", "ref", "alt")
 OPEN_MODELS = ("Repro18", "Repro18_GPN", "Full_Open_v2")
 ALL_BUNDLE_MODELS = ("Repro18", "Repro18_GPN", "Full_Open_v2", "Full_AllTracks_v2")
+SUMMARY_CSV_COLUMNS = (
+    "input_index",
+    "variant_id",
+    "variant_key",
+    "GeneSymbol",
+    "consequence_class",
+    "group_context",
+    "status",
+    *(
+        col
+        for m_name in ALL_BUNDLE_MODELS
+        for col in (f"{m_name}_cal_prob", f"{m_name}_r90_thr", f"{m_name}_decision")
+    ),
+)
+
+
+def _skipped_model_entry(reason: str) -> dict[str, Any]:
+    return {
+        "status": reason,
+        "raw_score": None,
+        "calibrated_probability": None,
+        "r90_threshold": None,
+        "r90_decision": None,
+    }
+
+
+def extract_plm_scores_csv(variants_df: pd.DataFrame, plm_csv_path: str | Path) -> pd.DataFrame:
+    """Match precomputed ESM-1v / ESM-2 LLR scores from a CSV(.gz) by variant_key or chrom-pos-ref-alt."""
+    plm_raw = pd.read_csv(plm_csv_path)
+    if "variant_key" in plm_raw.columns:
+        key_series = plm_raw["variant_key"].astype(str).str.replace(r"^chr", "", regex=True)
+    elif {"chrom", "pos", "ref", "alt"}.issubset(plm_raw.columns):
+        key_series = (
+            plm_raw["chrom"].astype(str).str.replace(r"^chr", "", case=False, regex=True).str.upper()
+            + "-"
+            + plm_raw["pos"].astype(int).astype(str)
+            + "-"
+            + plm_raw["ref"].astype(str).str.upper()
+            + "-"
+            + plm_raw["alt"].astype(str).str.upper()
+        )
+    else:
+        raise ValueError("PLM scores CSV must contain 'variant_key' or ('chrom', 'pos', 'ref', 'alt')")
+
+    if not {"esm1v_llr", "esm2_llr"}.issubset(plm_raw.columns):
+        raise ValueError("PLM scores CSV must contain 'esm1v_llr' and 'esm2_llr' columns")
+
+    plm_tbl = pd.DataFrame({
+        "variant_key": key_series,
+        "esm1v_llr": pd.to_numeric(plm_raw["esm1v_llr"], errors="coerce"),
+        "esm2_llr": pd.to_numeric(plm_raw["esm2_llr"], errors="coerce"),
+    })
+    if "plm_scored" in plm_raw.columns:
+        plm_tbl["plm_scored"] = pd.to_numeric(plm_raw["plm_scored"], errors="coerce").fillna(0).astype(int)
+    else:
+        plm_tbl["plm_scored"] = (plm_tbl["esm1v_llr"].notna() & plm_tbl["esm2_llr"].notna()).astype(int)
+    plm_tbl = plm_tbl.drop_duplicates(subset=["variant_key"], keep="first")
+
+    merged = variants_df[["variant_key"]].drop_duplicates(subset=["variant_key"]).merge(
+        plm_tbl, on="variant_key", how="left"
+    )
+    merged["plm_scored"] = merged["plm_scored"].fillna(0).astype(int)
+    return merged[["variant_key", "esm1v_llr", "esm2_llr", "plm_scored"]]
 
 
 class BundleV2:
@@ -73,7 +137,15 @@ class BundleV2:
             self.boosters[rel_path] = b
         return self.boosters[rel_path]
 
-    def score_row(self, feat_row: dict[str, Any], gene_symbol: str, consequence_class: str, has_alphagenome: bool) -> dict[str, Any]:
+    def score_row(
+        self,
+        feat_row: dict[str, Any],
+        gene_symbol: str,
+        consequence_class: str,
+        has_alphagenome: bool,
+        has_alphamissense: bool = True,
+        has_plm: bool = True,
+    ) -> dict[str, Any]:
         gene_to_group = self.registry["gene_to_group"]
         group_to_fold = self.registry["group_to_fold"]
         grp = gene_to_group.get(str(gene_symbol))
@@ -86,15 +158,19 @@ class BundleV2:
 
         models_out: dict[str, Any] = {}
         for m_name in ALL_BUNDLE_MODELS:
-            if m_name == "Full_AllTracks_v2" and not has_alphagenome:
-                models_out[m_name] = {
-                    "status": "skipped_optional_alphagenome_key_absent",
-                    "raw_score": None,
-                    "calibrated_probability": None,
-                    "r90_threshold": None,
-                    "r90_decision": None,
-                }
+            if m_name == "Full_Open_v2" and not has_alphamissense:
+                models_out[m_name] = _skipped_model_entry("skipped_alphamissense_tsv_absent")
                 continue
+            if m_name == "Full_AllTracks_v2":
+                if not has_alphagenome:
+                    models_out[m_name] = _skipped_model_entry("skipped_optional_alphagenome_key_absent")
+                    continue
+                if not has_alphamissense:
+                    models_out[m_name] = _skipped_model_entry("skipped_alphamissense_tsv_absent")
+                    continue
+                if not has_plm:
+                    models_out[m_name] = _skipped_model_entry("skipped_plm_scores_absent")
+                    continue
 
             m_spec = self.registry["models"][m_name]
             feats = m_spec["features"]
@@ -177,46 +253,107 @@ def _normalize_input_row(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _read_and_validate_input_csv(input_path: Path) -> list[dict[str, Any]]:
+    with input_path.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        fieldnames = [c.strip() for c in (reader.fieldnames or []) if c is not None]
+        missing_cols = [c for c in REQUIRED_INPUT_COLS if c not in fieldnames]
+        if missing_cols:
+            raise ValueError(
+                f"Input CSV missing required columns: {missing_cols} (required: {list(REQUIRED_INPUT_COLS)})"
+            )
+        raw_rows = []
+        for row in reader:
+            cleaned = {str(k).strip(): v for k, v in row.items() if k is not None}
+            raw_rows.append(cleaned)
+        return raw_rows
+
+
 def annotate_live_rows(
     norm_rows: list[dict[str, Any]],
     api_key: str | None = None,
     phylop_bw: Path | None = None,
     phastcons_bw: Path | None = None,
     alphamissense_tsv: Path | None = None,
+    plm_tsv: Path | None = None,
 ) -> dict[str, dict[str, Any]]:
-    valid = [r for r in norm_rows if not r.get("error")]
-    if not valid:
+    seen_by_key: dict[str, dict[str, Any]] = {}
+    for r in norm_rows:
+        if not r.get("error") and r["variant_key"] not in seen_by_key:
+            seen_by_key[r["variant_key"]] = r
+    unique_valid = list(seen_by_key.values())
+    if not unique_valid:
         return {}
-    df = pd.DataFrame(valid)
+
+    df = pd.DataFrame(unique_valid)
     vep_map = batch_fetch_vep(df, batch_size=50, qps_delay=0.1)
     af_map = batch_fetch_gnomad_af(df, batch_size=20, delay_seconds=0.5)
 
     genes = sorted({str(v["gene_symbol_vep"]) for v in vep_map.values() if v.get("gene_symbol_vep")})
     gc_map = fetch_gnomad_constraints_by_gene(genes, delay_seconds=0.5) if genes else {}
 
+    ucsc_errors: dict[str, str] = {}
     if phylop_bw and phastcons_bw and phylop_bw.is_file() and phastcons_bw.is_file():
-        ucsc_df = extract_ucsc_bigwig_conservation(df, phylop_bw, phastcons_bw).set_index("variant_key")
+        ucsc_df = (
+            extract_ucsc_bigwig_conservation(df, phylop_bw, phastcons_bw)
+            .drop_duplicates(subset=["variant_key"], keep="first")
+            .set_index("variant_key")
+        )
         ucsc_map = ucsc_df.to_dict("index")
     else:
         sess = requests.Session()
         ucsc_map = {}
-        for r in valid:
-            ucsc_map[r["variant_key"]] = fetch_ucsc_conservation_live(r["chrom"], r["pos"], r["ref"], session=sess)
+        for r in unique_valid:
+            vkey = r["variant_key"]
+            try:
+                ucsc_map[vkey] = fetch_ucsc_conservation_live(r["chrom"], r["pos"], r["ref"], session=sess)
+            except AnnotationError as exc:
+                reason = str(exc)
+                if "ucsc_missing_" in reason:
+                    ucsc_map[vkey] = {"ucsc_phylop100way": float("nan"), "ucsc_phastcons100way": float("nan")}
+                else:
+                    ucsc_errors[vkey] = f"ucsc_failed:{reason}"
 
-    gpn_df = batch_fetch_gpn_star(df).set_index("variant_key")
+    gpn_df = (
+        batch_fetch_gpn_star(df)
+        .drop_duplicates(subset=["variant_key"], keep="first")
+        .set_index("variant_key")
+    )
     gpn_map = gpn_df.to_dict("index")
 
-    if alphamissense_tsv and alphamissense_tsv.is_file():
+    has_am_source = bool(alphamissense_tsv and alphamissense_tsv.is_file())
+    if has_am_source and alphamissense_tsv is not None:
         df_tx = df.copy()
         df_tx["transcript_id"] = df_tx["variant_key"].map(lambda k: vep_map.get(k, {}).get("transcript_id", ""))
-        am_df = extract_alphamissense_scores(df_tx, alphamissense_tsv).set_index("variant_key")
+        am_df = (
+            extract_alphamissense_scores(df_tx, alphamissense_tsv)
+            .drop_duplicates(subset=["variant_key"], keep="first")
+            .set_index("variant_key")
+        )
         am_map = am_df.to_dict("index")
     else:
-        am_map = {r["variant_key"]: {"am_pathogenicity": float("nan"), "am_scored": 0} for r in valid}
+        am_map = {r["variant_key"]: {"am_pathogenicity": float("nan"), "am_scored": 0} for r in unique_valid}
+
+    has_plm_source = bool(plm_tsv and plm_tsv.is_file())
+    if has_plm_source and plm_tsv is not None:
+        plm_df = (
+            extract_plm_scores_csv(df, plm_tsv)
+            .drop_duplicates(subset=["variant_key"], keep="first")
+            .set_index("variant_key")
+        )
+        plm_map = plm_df.to_dict("index")
+    else:
+        plm_map = {
+            r["variant_key"]: {"esm1v_llr": float("nan"), "esm2_llr": float("nan"), "plm_scored": 0}
+            for r in unique_valid
+        }
 
     out: dict[str, dict[str, Any]] = {}
-    for r in valid:
+    for r in unique_valid:
         vkey = r["variant_key"]
+        if vkey in ucsc_errors:
+            out[vkey] = {"error": ucsc_errors[vkey]}
+            continue
         vep = vep_map.get(vkey, {})
         if vep.get("p1_status") != "ok_single" or not vep.get("gene_symbol_vep"):
             out[vkey] = {"error": f"vep_unresolved:{vep.get('p1_status')}"}
@@ -225,9 +362,10 @@ def annotate_live_rows(
         shape = allele_shape_from_clinvar_or_vcf(r["ref"], r["alt"])
         af = af_map.get(vkey, {})
         gc = gc_map.get(gene, {})
-        ucsc = ucsc_map.get(vkey, {})
+        ucsc = ucsc_map.get(vkey, {"ucsc_phylop100way": float("nan"), "ucsc_phastcons100way": float("nan")})
         gpn = gpn_map.get(vkey, {})
-        am = am_map.get(vkey, {})
+        am = am_map.get(vkey, {"am_pathogenicity": float("nan"), "am_scored": 0})
+        plm = plm_map.get(vkey, {"esm1v_llr": float("nan"), "esm2_llr": float("nan"), "plm_scored": 0})
 
         feat = {
             **{k: vep[k] for k in (
@@ -240,9 +378,7 @@ def annotate_live_rows(
             **ucsc,
             **gpn,
             **am,
-            "esm1v_llr": float("nan"),
-            "esm2_llr": float("nan"),
-            "plm_scored": 0,
+            **plm,
             "ag_avi": float("nan"),
             "ag_splice_sites": float("nan"),
             "ag_scored": 0,
@@ -260,6 +396,11 @@ def annotate_live_rows(
                 feat["alphagenome_error"] = str(exc)[:160]
 
         c_class = consequence_class_from_flags(feat)
+        is_coding_snv = bool(len(str(r["ref"])) == 1 and len(str(r["alt"])) == 1 and vep.get("p3_variant_is_coding", 0) == 1)
+        is_coding_nt = bool(c_class == "coding_nontruncating" and vep.get("p3_variant_is_coding", 0) == 1)
+        has_am = has_am_source or not is_coding_snv
+        has_plm = has_plm_source or not is_coding_nt
+
         out[vkey] = {
             "error": None,
             "GeneSymbol": gene,
@@ -268,6 +409,8 @@ def annotate_live_rows(
             "transcript_id": vep.get("transcript_id"),
             "features": feat,
             "has_alphagenome": has_ag,
+            "has_alphamissense": has_am,
+            "has_plm": has_plm,
         }
     return out
 
@@ -282,7 +425,8 @@ def main() -> None:
     ap.add_argument("--api-key", type=str, default=None, help="Optional AlphaGenome API key (or $ALPHAGENOME_API_KEY)")
     ap.add_argument("--phylop-bw", type=Path, default=None)
     ap.add_argument("--phastcons-bw", type=Path, default=None)
-    ap.add_argument("--alphamissense-tsv", type=Path, default=None)
+    ap.add_argument("--alphamissense-tsv", type=Path, default=None, help="Official AlphaMissense_hg38.tsv.gz (required for Full_Open_v2 on coding SNVs)")
+    ap.add_argument("--plm-scores", type=Path, default=None, help="Optional precomputed ESM-1v/ESM-2 LLR CSV(.gz) (required for Full_AllTracks_v2 on coding non-truncating variants)")
     args = ap.parse_args()
 
     if bool(args.input) == bool(args.preannotated_matrix):
@@ -300,13 +444,18 @@ def main() -> None:
             df = df.head(args.limit)
         # Strip any clinical outcome labels so they can never touch scoring
         df_clean = df.drop(columns=[c for c in ("y", "ClinicalSignificance", "ReviewStatus") if c in df.columns])
+        has_am_col = "am_scored" in df_clean.columns
+        has_plm_col = "plm_scored" in df_clean.columns
+        has_ag_col = "ag_scored" in df_clean.columns
         for idx, row in enumerate(df_clean.to_dict("records")):
-            has_ag = bool(row.get("ag_scored", 0) == 1)
+            has_ag = bool(has_ag_col and row.get("ag_scored", 0) == 1)
             scored = bundle.score_row(
                 row,
                 gene_symbol=str(row["GeneSymbol"]),
                 consequence_class=str(row["consequence_class"]),
                 has_alphagenome=has_ag,
+                has_alphamissense=has_am_col,
+                has_plm=has_plm_col,
             )
             records_out.append({
                 "input_index": idx,
@@ -318,8 +467,7 @@ def main() -> None:
                 **scored,
             })
     else:
-        with args.input.open("r", encoding="utf-8-sig", newline="") as f:
-            raw_rows = list(csv.DictReader(f))
+        raw_rows = _read_and_validate_input_csv(args.input)
         norm_rows = [_normalize_input_row(r) for r in raw_rows]
         ann_map = annotate_live_rows(
             norm_rows,
@@ -327,6 +475,7 @@ def main() -> None:
             phylop_bw=args.phylop_bw,
             phastcons_bw=args.phastcons_bw,
             alphamissense_tsv=args.alphamissense_tsv,
+            plm_tsv=args.plm_scores,
         )
         for idx, nr in enumerate(norm_rows):
             if nr.get("error"):
@@ -341,6 +490,8 @@ def main() -> None:
                 gene_symbol=ann["GeneSymbol"],
                 consequence_class=ann["consequence_class"],
                 has_alphagenome=bool(ann["has_alphagenome"]),
+                has_alphamissense=bool(ann.get("has_alphamissense", True)),
+                has_plm=bool(ann.get("has_plm", True)),
             )
             records_out.append({
                 "input_index": idx,
@@ -361,7 +512,7 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    # Also write flat CSV summary for easy inspection
+    # Also write flat CSV summary with explicit header schema even when 0 rows are present
     flat_rows = []
     for r in records_out:
         base = {
@@ -379,7 +530,7 @@ def main() -> None:
             base[f"{m_name}_r90_thr"] = mo.get("r90_threshold")
             base[f"{m_name}_decision"] = mo.get("r90_decision")
         flat_rows.append(base)
-    pd.DataFrame(flat_rows).to_csv(args.output / "predictions_v2_summary.csv", index=False)
+    pd.DataFrame(flat_rows, columns=SUMMARY_CSV_COLUMNS).to_csv(args.output / "predictions_v2_summary.csv", index=False)
 
     atomic_write_json(
         args.output / "run_manifest_v2.json",
@@ -388,6 +539,8 @@ def main() -> None:
             "bundle_manifest_sha256": sha256_file(Path(args.bundle) / "bundle_manifest_v2.json"),
             "n_rows": len(records_out),
             "alphagenome_live_enabled": bool(api_key),
+            "alphamissense_tsv_enabled": bool(args.alphamissense_tsv and args.alphamissense_tsv.is_file()),
+            "plm_scores_enabled": bool(args.plm_scores and args.plm_scores.is_file()),
             "outputs_sha256": {
                 "predictions_v2.jsonl": sha256_file(jsonl_path),
                 "predictions_v2_summary.csv": sha256_file(args.output / "predictions_v2_summary.csv"),

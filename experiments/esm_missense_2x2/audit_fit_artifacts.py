@@ -49,9 +49,13 @@ def read_json(path):
     return json.loads(Path(path).read_text())
 
 
+def _read_csv_rt(path, **kwargs):
+    extra = {} if int(pd.__version__.split(".")[0]) >= 3 else {"float_precision": "round_trip"}
+    return pd.read_csv(path, **kwargs, **extra)
+
+
 def read_csv(path):
-    return pd.read_csv(path, dtype={"VariationID": str, "gene_group": str, "group": str},
-                       float_precision="round_trip")
+    return _read_csv_rt(path, dtype={"VariationID": str, "gene_group": str, "group": str})
 
 
 def counts(frame):
@@ -95,7 +99,7 @@ def load_independent_inputs(matrix_path, plm_path, features):
     # Match the frozen base matrix loader's standard pandas float parsing;
     # the PLM feature table uses round_trip in the declared new runner.
     matrix = pd.read_csv(matrix_path, low_memory=False)
-    pf = pd.read_csv(plm_path, float_precision="round_trip")
+    pf = _read_csv_rt(plm_path)
     for frame, name in ((matrix, "matrix"), (pf, "PLM")):
         need(frame.VariationID.notna().all() and not frame.VariationID.duplicated().any(),
              f"{name}: missing or duplicate source ID")

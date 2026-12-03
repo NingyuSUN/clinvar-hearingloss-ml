@@ -67,11 +67,33 @@ def _request_json(method, source, url, **kwargs):
         raise AnnotationError(f"{source}_invalid_json") from exc
 
 
+def _is_variant_not_found_errors(errors) -> bool:
+    return (
+        isinstance(errors, list)
+        and bool(errors)
+        and all(
+            isinstance(err, dict) and "variant not found" in str(err.get("message", "")).lower()
+            for err in errors
+        )
+    )
+
+
 def _graphql(payload, key):
     # HTTP 200 may still carry execution errors, including partial data.
-    if not isinstance(payload, dict) or ("errors" in payload):
+    # gnomAD v4 returns {"errors": [{"message": "Variant not found"}], "data": {"variant": null}}
+    # when a variant is genuinely absent from gnomAD r4 (NOT_IN_GNOMAD_R4).
+    if not isinstance(payload, dict):
         raise AnnotationError("gnomad_graphql_error")
     data = payload.get("data")
+    if "errors" in payload:
+        if not (
+            key == "variant"
+            and isinstance(data, dict)
+            and key in data
+            and data[key] is None
+            and _is_variant_not_found_errors(payload["errors"])
+        ):
+            raise AnnotationError("gnomad_graphql_error")
     if not isinstance(data, dict) or key not in data:
         raise AnnotationError("gnomad_invalid_response")
     value = data[key]
@@ -133,9 +155,11 @@ def fetch_vep(chrom: str, pos: int, ref: str, alt: str, timeout: float = 15.0) -
     curated = [d for d in domains if d.get("db") in CURATED_DOMAIN_DBS]
     is_coding = chosen.get("biotype") == "protein_coding" and bool(chosen.get("protein_start"))
 
+    is_utr3 = "3_prime_UTR_variant" in terms
+    effective_terms = terms - {"stop_gained"} if is_utr3 else terms
     variant_type = None
     for name, term_set in CONSEQUENCE_PRIORITY:
-        if terms & term_set:
+        if effective_terms & term_set:
             variant_type = name
             break
 
@@ -147,7 +171,7 @@ def fetch_vep(chrom: str, pos: int, ref: str, alt: str, timeout: float = 15.0) -
         "transcript_policy": "mane_select" if chosen.get("mane_select") else ("canonical" if chosen.get("canonical") else "protein_coding_or_any"),
         "features": {
             "p1_has_frameshift": _obs(1.0 if "frameshift_variant" in terms else 0.0),
-            "p1_has_stop_gained": _obs(1.0 if "stop_gained" in terms else 0.0),
+            "p1_has_stop_gained": _obs(1.0 if ("stop_gained" in terms and not is_utr3) else 0.0),
             "p1_has_canonical_splice": _obs(1.0 if terms & {"splice_donor_variant", "splice_acceptor_variant"} else 0.0),
             "p1_has_splice_region": _obs(1.0 if "splice_region_variant" in terms else 0.0),
             "p3_in_specific_domain": _obs(1.0 if curated else 0.0),

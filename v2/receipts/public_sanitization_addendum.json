@@ -1,0 +1,21 @@
+{
+  "addendum_id": "HLV2-PUBLIC-SANITIZATION-2026-12-03",
+  "original_pre_sanitization_sha256": {
+    "configs/protocol_v2.yaml": "42d49404f1b55c2659008ba7efc04950be1cb44bdf662d5c05adb91375f5959c",
+    "receipts/annotation_manifest_v2.json": "dc9e90703923bfd30ee518aae942f081f659b44044b44b321227a381da7e2093",
+    "receipts/prediction_seal.json": "1513f5f9e97ab635d2e7f537f4bcd677b73da5765b1f2343529f9b787ade6ce9",
+    "receipts/protocol_freeze.json": "f2f01ba295f34dfc73989a31c5a7d5337211f1df05a9d2c8109575c53d1617ad",
+    "results/summary_v2.json": "a7801eeb6fb6d51b5fe4df62dcd2d40ddb1d0c833b41f89f666c0f542a700bcf"
+  },
+  "protocol_id": "HLV2-ZERO-LEAKAGE-2026-11-20",
+  "reason": "Path-only public-hygiene sanitization of configs/protocol_v2.yaml line 19 (replacing unused local workstation scratch path v1_reference_inputs.repo_path with '..'; m0_audit_and_freeze.py resolves V1_ROOT relative to REPO_ROOT). Zero model weights, feature matrices, OOF/prospective predictions, bootstrap intervals, or reported metrics changed; downstream SHA-256 pointers were refreshed strictly to maintain end-to-end receipt chain verification.",
+  "refreshed_post_sanitization_sha256": {
+    "configs/protocol_v2.yaml": "667d0f33ca0d6b9f304f2efc4e140fd00cb286610fa6343df43e392b1c9acb44",
+    "receipts/annotation_manifest_v2.json": "ad3a7280359f7935126aaeb7cff047b6d5c1d7dac9170a97191238d563d67e88",
+    "receipts/prediction_seal.json": "2f49e901fd668418068c5a54eb30ef61dfbd71a8b691810c96e1afd4a9d8adbc",
+    "receipts/protocol_freeze.json": "61da61ffe6a06dfdab3e4ec0e7f4d27921dac96472054b6db26bc523a5c60d5e",
+    "results/summary_v2.json": "4b53d70122388227eda77d7441fddc2cda74a4230844d5c370eba6947021d218"
+  },
+  "sanitized_utc": "2026-12-03",
+  "scientific_bytes_changed": false
+}

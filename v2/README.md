@@ -50,7 +50,8 @@ python predict_v2.py \
   --output demo_predictions_v2/
 
 # 3. Score genuinely novel GRCh38 variants live (Ensembl VEP + gnomAD v4/v2.1.1 + UCSC + GPN-Star)
-#    Optionally pass --api-key $ALPHAGENOME_API_KEY to also score Full_AllTracks_v2
+#    Pass --alphamissense-tsv AlphaMissense_hg38.tsv.gz to also score Full_Open_v2 on coding SNVs,
+#    and --plm-scores plm_scores.csv --api-key $ALPHAGENOME_API_KEY to score Full_AllTracks_v2
 python predict_v2.py \
   --input my_novel_variants.csv \
   --bundle models/bundle_v2 \
@@ -67,7 +68,7 @@ pytest -q
 * [`configs/protocol_v2.yaml`](configs/protocol_v2.yaml) & [`docs/PROTOCOL.md`](docs/PROTOCOL.md) — Pre-registered 3-pillar statistical design, mathematical calibration formulas, and zero-leakage contract.
 * [`reports/RESULTS.md`](reports/RESULTS.md) & [`reports/RESULTS.zh-CN.md`](reports/RESULTS.zh-CN.md) — Complete Pillar 1–3 tables, 2,000-draw paired gene-group bootstrap CIs, and prospective confusion matrices.
 * [`MODEL_CARD.md`](MODEL_CARD.md) — Intended scope, bundled model specifications, and clinical/regulatory safety boundaries.
-* [`receipts/`](receipts/) — Cryptographic provenance chain (`m0_provenance_audit.json`, `protocol_freeze.json`, `annotation_manifest_v2.json`, `prediction_seal.json`).
+* [`receipts/`](receipts/) — Cryptographic provenance chain (`m0_provenance_audit.json`, `protocol_freeze.json`, `annotation_manifest_v2.json`, `prediction_seal.json`) plus [`public_sanitization_addendum.json`](receipts/public_sanitization_addendum.json) archiving original pre-sanitization hashes after replacing unused `v1_reference_inputs.repo_path` with `".."`.
 * [`results/`](results/) — Machine-readable summary (`summary_v2.json`) and full tabular metrics/contrasts CSVs.
 * [`tests/test_clinvar_v2.py`](tests/test_clinvar_v2.py) — Automated tests verifying zero `VariationID`/coordinate overlap, zero outer-fold gene leakage, SHA-256 seal integrity, `predict_v2.py` live/offline scoring, and exact JSON-to-Markdown numerical consistency.
 

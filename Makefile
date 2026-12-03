@@ -3,13 +3,13 @@
 PYTHON ?= python3
 
 test:
-	$(PYTHON) -m pytest tests -q
+	$(PYTHON) -m pytest tests v2/tests -q
 
 validate:
 	$(PYTHON) tools/validate_public_artifacts.py
 
 syntax:
-	$(PYTHON) -c 'import ast; from pathlib import Path; files=list(Path("src").rglob("*.py"))+list(Path("scripts").rglob("*.py"))+list(Path("tools").rglob("*.py"))+list(Path("tests").rglob("*.py"))+list(Path("predict").rglob("*.py")); [ast.parse(p.read_text(encoding="utf-8"), filename=str(p)) for p in files]; print(f"parsed {len(files)} Python files")'
+	$(PYTHON) -c 'import ast; from pathlib import Path; files=[p for d in ("src","scripts","tools","tests","predict","experiments","v2") for p in Path(d).rglob("*.py") if ".venv" not in p.parts]; [ast.parse(p.read_text(encoding="utf-8"), filename=str(p)) for p in files]; print(f"parsed {len(files)} Python files")'
 
 # Requires: pip install -r predict/requirements-inference.txt
 predict-test:

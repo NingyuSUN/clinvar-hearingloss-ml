@@ -51,5 +51,17 @@ def test_no_pycache_tracked_by_git():
     assert problems == []
 
 
+def test_no_private_paths_in_repo_and_detector_catches_leak(tmp_path):
+    problems: list[str] = []
+    vpa.check_no_private_paths(problems)
+    assert problems == []
+
+    bad = tmp_path / "config.yaml"
+    bad.write_text("repo_path: /" + "home/alice/." + "gemini/antigravity/scratch\n", encoding="utf-8")
+    leak_problems: list[str] = []
+    vpa.check_no_private_paths(leak_problems, root=tmp_path)
+    assert any("personal-path" in p for p in leak_problems)
+
+
 def test_full_validator_passes_end_to_end():
     assert vpa.main() == 0

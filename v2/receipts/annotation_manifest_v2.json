@@ -55,7 +55,7 @@
     "pass_ucsc_conservation_final": 957,
     "pass_vep_ok_single": 958
   },
-  "protocol_freeze_sha256": "f2f01ba295f34dfc73989a31c5a7d5337211f1df05a9d2c8109575c53d1617ad",
+  "protocol_freeze_sha256": "61da61ffe6a06dfdab3e4ec0e7f4d27921dac96472054b6db26bc523a5c60d5e",
   "protocol_id": "HLV2-ZERO-LEAKAGE-2026-11-20",
   "v1_matrix_summary": {
     "ag_scored": 4050,
